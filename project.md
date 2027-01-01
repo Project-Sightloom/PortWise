@@ -84,3 +84,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 ### Community details
 
 [Community](docs/features/community.md), [sailor verification](docs/features/sailor-verification.md) and [moderation and rate limits](docs/features/community-moderation.md) own detailed requirements.
+
+### Saved library details
+
+[Saved](docs/features/saved.md), [download management](docs/features/downloads.md) and [document vault](docs/features/document-vault.md) own detailed requirements.
