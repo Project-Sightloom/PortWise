@@ -1,0 +1,3 @@
+# Navigation
+
+Bottom floating curved dock, left to right: Plan Trip, Community, Home, Explore, Saved. Home selected by default. A circular active indicator travels to the selected tab with a small jump and spring bounce; curved notch follows it. Keep labels and accessible selected states. Top bar left to right: original app logo and PortWise name, Help, Theme, Settings. Theme icon has a pull cord: stretch on drag, toggle at threshold on release, spring/bounce back. Tap alternative, reduced motion and persisted theme. Fixed top bar and dock; content scrolls. SOS accessible from every main screen without login. Reference-inspired geometry, original branding; no copied artwork.
