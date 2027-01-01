@@ -270,11 +270,19 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 ## Phase 2 design foundation checkpoint
 
 - [x] Read approved design and existing Home/SOS/root/tests. Added separate palette, spacing, typography, theme and shared reading layout; wired both screens and root; added light/dark SOS regression tests.
-- [ ] Bundle licensed fonts, implement persistent theme selection, verify adaptive layouts and component states. No new dependency or permission in this checkpoint.
+- [x] Theme persistence and offline fonts continued in the following checkpoints.
 - [ ] Run formatter, analyzer, tests and APK build on owner SDK. Source changes are unverified at runtime; do not mark Phase 2 complete. Detailed manual matrix remains Phase 12.
 
 ## Phase 2 appearance persistence checkpoint
 
 - [x] Added theme preference adapter, controller, inherited scope and accessible appearance menu. Root observes one controller; failed writes preserve previous mode; startup falls back to system after read failure or timeout. Added controller tests.
 - Selected official Flutter shared_preferences 2.5.6 (BSD-3-Clause; Android SDK 24+, web supported), https://pub.dev/packages/shared_preferences. Only non-sensitive theme string stored. Exact resolved transitive audit, SDK compatibility, lockfile and runtime tests pending owner SDK. No runtime font network requests.
-- [ ] Offline font binary assets and licenses still blocked by text-only connector; retain platform font fallback. Remaining reusable states and SDK verification pending. Do not mark Phase 2 complete.
+- [x] Superseded by the Phase 2 implementation below. GitHub base64 blob transfer supports binary assets.
+
+
+## Phase 2 implementation on main (base d73797c6)
+
+- [x] Compared the source against the design and adaptive layout specifications. Keep onboarding in Phase 3 and full navigation in Phase 6.
+- [x] Bundled Manrope, Inter and IBM Plex Mono with OFL 1.1 notices. All three Git blob IDs matched the pinned upstream originals. Checked font tables for Latin text and weight ranges. Other scripts use platform fallback where needed. See assets/licenses.md.
+- [ ] Complete shared styles, offline state components and accessible Home and SOS layouts.
+- [ ] Review the final changes and regression cases. Owner requested source only, without cloud execution, builds or CI.

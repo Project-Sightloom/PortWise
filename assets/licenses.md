@@ -6,3 +6,14 @@ Both images were generated for PortWise in the project design conversation and a
 | --- | --- | --- |
 | [App icon](branding/portwise-icon.png) | 1254 × 1254 | `c7a3d3fa7caa31be997e39fa0112680ae29cf37c2ed32651fde7d8aa9c608ffc` |
 | [Cinematic Port Arrival](splash/portwise-splash.png) | 852 × 1846 | `725320667d55cb29cdba87874f48089d0dd1a6f091b891978efd0e19b00a8aa0` |
+
+
+## Bundled typefaces
+
+Unmodified files from [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl). All three use the SIL Open Font License 1.1. The app bundles each copyright notice and full licence for offline access through Flutter’s licence registry.
+
+| Family | Upstream directory | Git blob |
+| --- | --- | --- |
+| Manrope | [ofl/manrope](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/manrope) | `75274da58537d6123b14f2cd0c355ad4681fc2b3` |
+| Inter | [ofl/inter](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter) | `047c92f6e2212473dc436020afed689527076d44` |
+| IBM Plex Mono | [ofl/ibmplexmono](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono) | `0c9770d5183ba60dc4350d3e011b782a320761ae` |
