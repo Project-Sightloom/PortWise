@@ -95,3 +95,12 @@ Documentation only; no implementation or backend changes.
 - [ ] Plan SOS next.
 
 Documentation only; no implementation.
+
+## Emergency planning update
+
+- [x] Created and verified SOS and full text/voice translator planning documents.
+- [x] Recorded actual-location jurisdiction search, manual fallback, verified contacts, private medical data and reusable translation modules.
+- [ ] Verify official worldwide contacts, licensing, offline translation/voice support, privacy, encryption and safety tests.
+- [ ] Plan login and onboarding next.
+
+Documentation only; no implementation or backend changes.
