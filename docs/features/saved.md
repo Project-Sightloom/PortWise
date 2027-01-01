@@ -1,0 +1,3 @@
+# Saved
+
+Personal offline travel library: search/filter saved items; offline library summary with storage usage and download status; saved ports, places, maps, trips, community posts, tickets/documents and downloaded ports with update status. Custom collections reference items without duplicate copies. Bookmarks are separate from downloads; bookmarking never automatically downloads heavy maps. Optional account-based bookmark backup. Separate SavedScreen, SavedSearch, SavedPorts, SavedPlaces, SavedTrips, SavedPosts, Collections, BookmarkSync, SavedRepository, SavedState and tests. Reuse shared search, cache, database, maps and trip logic.
