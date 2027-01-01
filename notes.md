@@ -137,3 +137,7 @@ Documentation only; no backend or account changes.
 - [x] Approved provider strategy and automatic quota-aware failover documented.
 - [ ] Verify provider licensing, commercial quotas, coverage and costs; test failover and recovery.
 - [ ] Next: Android technology stack and open-source libraries.
+
+- [x] Approved Android technology stack documented.
+- [ ] Verify versions, licences, compatibility and install/test dependencies.
+- [ ] Next: vet open-source coding tools and memory systems.
