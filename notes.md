@@ -114,3 +114,5 @@ Documentation only; no implementation or backend changes.
 - [ ] Plan branding, database, data sources, security, stack, development roadmap and testing.
 
 Documentation only; no implementation or backend changes.
+
+- [x] Updated onboarding with required registered full name, optional conditional seafarer rank, editable provider-name prefill and guest exception; verified documentation.
