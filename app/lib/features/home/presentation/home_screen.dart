@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/data/local_read_result.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../../../shared/widgets/reading_body.dart';
 import '../data/empty_port_local_store.dart';
 import '../data/port_repository.dart';
 import '../domain/port_summary.dart';
@@ -30,9 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('PortWise'), actions: const [SosButton()]),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+    body: ReadingBody(
         child: FutureBuilder<LocalReadResult<PortSummary>>(
           future: _port,
           builder: (context, snapshot) {
@@ -61,7 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           },
         ),
-      ),
     ),
   );
 }

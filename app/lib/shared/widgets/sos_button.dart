@@ -7,7 +7,7 @@ class SosButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
     onPressed: () => Navigator.of(context).pushNamed<void>(AppRouter.emergency),
     child: const Text('SOS', semanticsLabel: 'SOS emergency help'),
   );

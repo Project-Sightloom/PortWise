@@ -266,3 +266,9 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - Claude-Mem capture includes prompts, tool inputs/outputs and paths; compression can involve external inference. Hindsight supports local llama.cpp inference, but model license, hardware and storage isolation need verification. Keep both disabled; notes.md remains shared memory. No cloud account or spending.
 - Exact release source review, package dependency/advisory scans, npm/PyPI/MCP provenance and execution tests remain mandatory before any optional installation. Documentation review is not executable security clearance. No compatible persistent coding-agent installation target established in this session.
 - Next: Phase 2 design system; optional tool installation is not a runtime dependency. Comprehensive manual device checks remain scheduled for Phase 12.
+
+## Phase 2 design foundation checkpoint
+
+- [x] Read approved design and existing Home/SOS/root/tests. Added separate palette, spacing, typography, theme and shared reading layout; wired both screens and root; added light/dark SOS regression tests.
+- [ ] Bundle licensed fonts, implement persistent theme selection, verify adaptive layouts and component states. No new dependency or permission in this checkpoint.
+- [ ] Run formatter, analyzer, tests and APK build on owner SDK. Source changes are unverified at runtime; do not mark Phase 2 complete. Detailed manual matrix remains Phase 12.
