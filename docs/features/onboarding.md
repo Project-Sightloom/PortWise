@@ -13,3 +13,5 @@ Splash -> privacy policy and terms acknowledgement -> permission education/setup
 ## Native permission UI clarification
 
 Replace custom allow-access screen with Android-native system permission dialogs after privacy acknowledgement, including notifications on applicable Android versions. Respect denial and continue onboarding; request only justified permissions, defer contextual requests where needed. Use system contact picker, dialer and messaging composer rather than unnecessary sensitive permissions. Actual system appearance and availability vary by Android version. Verify current platform and Play requirements before implementation.
+
+See [legal documents and disclosures](../legal-release.md) for first-launch copy requirements, guest access, optional consent and the SOS bypass.
