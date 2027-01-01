@@ -1,0 +1,3 @@
+# Caching
+
+Local cache first, then shared Supabase cache, then permitted external sources when missing or stale. Deduplicate concurrent requests, background refresh, bounded storage, timestamp/source/freshness metadata; never label stale data live. Proposed refresh targets (not verified): port details 24h, search results 1h, weather 15–30min, currency 1h, alerts 5–15min where supported, places/services 24h, images 7–30 days. Provider terms and safety override these targets. Emergency contacts require official verification and visible review date; never assume cached alerts are current. Private data stays access-controlled; no shared caching of personal itineraries or medical records. Downloaded guides retained until updated or removed.
