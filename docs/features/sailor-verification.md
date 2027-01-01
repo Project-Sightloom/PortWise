@@ -1,0 +1,3 @@
+# Sailor verification
+
+Normal accounts can browse, post publicly, comment, vote and share itineraries. Only verified sailors can hide public identity and display verified sailor badge. Anonymous to public, accountable to authorized moderators. Evaluate CDC/seafarer identity documents and privacy-preserving alternatives before selecting verification method; minimize collection, restrict access, define retention/deletion and never expose documents publicly. Verification does not establish accuracy of posts. Separate SailorVerification, VerificationBadge and AnonymousPosting modules. Verification method and compliance unverified.
