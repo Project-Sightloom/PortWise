@@ -133,3 +133,7 @@ Documentation only; no backend or account changes.
 - [ ] Next: free data sources and APIs.
 
 - [x] Clarified native Android permission dialogs instead of custom access screen, including notifications; denial must not block onboarding. Platform behavior pending testing.
+
+- [x] Approved provider strategy and automatic quota-aware failover documented.
+- [ ] Verify provider licensing, commercial quotas, coverage and costs; test failover and recovery.
+- [ ] Next: Android technology stack and open-source libraries.
