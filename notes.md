@@ -131,3 +131,5 @@ Documentation only; no backend or account changes.
 - [x] Recorded first-launch privacy/permission proposal with optional access and least-privilege alternatives.
 - [ ] Verify current Android/Google Play permissions, privacy policy and legal requirements; implement and test denial paths.
 - [ ] Next: free data sources and APIs.
+
+- [x] Clarified native Android permission dialogs instead of custom access screen, including notifications; denial must not block onboarding. Platform behavior pending testing.
