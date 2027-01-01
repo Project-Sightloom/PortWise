@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/data/local_read_result.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../../../shared/widgets/reading_body.dart';
+import '../../../shared/widgets/theme_selector.dart';
 import '../data/empty_port_local_store.dart';
 import '../data/port_repository.dart';
 import '../domain/port_summary.dart';
@@ -30,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('PortWise'), actions: const [SosButton()]),
+    appBar: AppBar(title: const Text('PortWise'), actions: const [ThemeSelector(), SosButton()]),
     body: ReadingBody(
         child: FutureBuilder<LocalReadResult<PortSummary>>(
           future: _port,

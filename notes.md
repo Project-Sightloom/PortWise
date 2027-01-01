@@ -272,3 +272,9 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - [x] Read approved design and existing Home/SOS/root/tests. Added separate palette, spacing, typography, theme and shared reading layout; wired both screens and root; added light/dark SOS regression tests.
 - [ ] Bundle licensed fonts, implement persistent theme selection, verify adaptive layouts and component states. No new dependency or permission in this checkpoint.
 - [ ] Run formatter, analyzer, tests and APK build on owner SDK. Source changes are unverified at runtime; do not mark Phase 2 complete. Detailed manual matrix remains Phase 12.
+
+## Phase 2 appearance persistence checkpoint
+
+- [x] Added theme preference adapter, controller, inherited scope and accessible appearance menu. Root observes one controller; failed writes preserve previous mode; startup falls back to system after read failure or timeout. Added controller tests.
+- Selected official Flutter shared_preferences 2.5.6 (BSD-3-Clause; Android SDK 24+, web supported), https://pub.dev/packages/shared_preferences. Only non-sensitive theme string stored. Exact resolved transitive audit, SDK compatibility, lockfile and runtime tests pending owner SDK. No runtime font network requests.
+- [ ] Offline font binary assets and licenses still blocked by text-only connector; retain platform font fallback. Remaining reusable states and SDK verification pending. Do not mark Phase 2 complete.
