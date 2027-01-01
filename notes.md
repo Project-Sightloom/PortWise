@@ -296,3 +296,10 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - [x] Added separate privacy acknowledgement and terms agreement before permission education and guest entry. SOS and offline documents remain available without accepting. The optional guest language, currency and self-reported role are saved with two document versions in one local record. Settings lets guests read or search notices, update options and confirm removal of this record. No OS permission requests, account creation, network integration or deployment. Authentication belongs to Phase 4.
 - [x] Added regression cases for first launch, document version changes, unavailable storage, SOS before acceptance, guest setup, return and reset. Source review covered asset references, relative imports, generated localisation target and 85 entries per language. No new package.
 - [ ] Unverified by owner instruction — no cloud app execution, analyzer, build, CI, Flutter tests or device checks. Verify icon masks, motion and accessibility on the owner device later. The local guest documents dated 2027-01-01 are development copy only. Legal and translation review, region-specific eligibility and retention rules and support handling remain release work. No public policy published.
+
+## Phase 4 accounts (base eecc3b50 on main)
+
+- [x] Reviewed the roadmap, optional authentication, profile, privacy, verification and access requirements. Keep guest data local and SOS independent. Do not provision services, run a cloud build, execute CI or change a live project.
+- [x] Prepared an unapplied SQL migration and denial cases. The authenticated RPC checks the current session, verified identity and exact approved domain. Private tables have RLS and no direct client grants. Only the trusted review path can approve a current request. Name or role changes invalidate old requests. No document collection or automatic verification.
+- [ ] Connect the authentication and profile screens to Welcome and Settings, including a labelled offline debug fixture.
+- [ ] Review the source, notices, configuration and regression cases. Record any unverified work.
