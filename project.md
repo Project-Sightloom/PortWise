@@ -104,3 +104,7 @@ See [Emergency](docs/features/emergency.md) and [Translation](docs/features/tran
 ### Authentication and onboarding
 
 See [Authentication](docs/features/auth.md) and [Onboarding](docs/features/onboarding.md) for approved requirements and trusted-provider sign-in rules.
+
+### Administration
+
+See [Admin Console](docs/features/admin-console.md) and [Admin Roles](docs/features/admin-roles.md). Proposed database architecture: Supabase PostgreSQL and local SQLite; private medical and document vault encrypted locally. Logo and splash screen on hold.
