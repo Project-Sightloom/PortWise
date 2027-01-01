@@ -287,3 +287,10 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - [x] Added generated localisation configuration and English, Hindi and Arabic resources for the current shell. English is the fallback. Use Flutter's SDK delegates and the existing intl version for UTC output. No new permission or network service.
 - [x] Reviewed source and added regression cases for contrast, appearance restoration and device brightness, resize, keyboard, large text, RTL, a hinge, failed reads, retry, source, UTC and offline SOS. The 24 labels match across all three catalogues. The minimum calculated contrast among ten selected foreground/background pairs was 4.98:1. These are source checks only.
 - [ ] Runtime verification deferred by owner request. No cloud execution, build, CI, Flutter tests or analyzer run. The existing lockfile predates shared_preferences. Next local dependency resolution should refresh pubspec.lock and generate the l10n source. Review the resolved packages, language rendering, keyboard and screen reader behavior on device before release. Keep the broader device matrix in Phase 12.
+
+## Phase 3 launch and guest entry (base a89e8fd9)
+
+- [x] Read the asset, onboarding, privacy, settings and roadmap requirements. Keep the approved masters and the existing GitHub-only workflow. No remote build, CI or app execution.
+- [x] Exported five Android densities and a transparent adaptive foreground, set a navy launch window including API 31+, and replaced web and PWA branding. Registered the unchanged cinematic master in Flutter. The mark fits the adaptive safe circle in the exported asset.
+- [ ] Add offline legal review, permission education, skippable guest setup and returning-user routing. Leave account sign-in for Phase 4.
+- [ ] Add regression cases and review the source changes.

@@ -17,3 +17,7 @@ Unmodified files from [Google Fonts](https://github.com/google/fonts/tree/d50d12
 | Manrope | [ofl/manrope](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/manrope) | `75274da58537d6123b14f2cd0c355ad4681fc2b3` |
 | Inter | [ofl/inter](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter) | `047c92f6e2212473dc436020afed689527076d44` |
 | IBM Plex Mono | [ofl/ibmplexmono](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono) | `0c9770d5183ba60dc4350d3e011b782a320761ae` |
+
+## Launch exports
+
+The Android launcher densities, adaptive foreground, web icons, favicon and in-app brand mark are size and mask exports of the approved icon above. The adaptive foreground uses the navy field as transparency and scales the mark into the central safe zone. The Flutter splash asset uses the identical Git blob as the approved Cinematic Port Arrival PNG. The app animates the view of the harbour separately from the anchored title and credit. Neither master is overwritten.

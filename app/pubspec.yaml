@@ -65,6 +65,8 @@ flutter:
 
   assets:
     - assets/licenses/
+    - assets/branding/portwise.png
+    - assets/splash/portwise-splash.png
   fonts:
     - family: Manrope
       fonts:

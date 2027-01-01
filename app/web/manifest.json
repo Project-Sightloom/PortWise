@@ -1,12 +1,11 @@
 {
-    "name": "navyrix",
-    "short_name": "navyrix",
+    "name": "PortWise",
+    "short_name": "PortWise",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#022D5A",
+    "theme_color": "#022D5A",
+    "description": "PortWise offline port guide",
     "prefer_related_applications": false,
     "icons": [
         {
