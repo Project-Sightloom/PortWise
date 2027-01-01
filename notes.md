@@ -238,3 +238,7 @@ Planning only. No app changes, services, installs or deployments.
 - [x] Added large-text SOS widget test. Reviewed current shell scope against roadmap; no live emergency actions, network clients, sensitive storage or privileged credentials introduced.
 - [ ] Laptop: flutter pub get (regenerate lockfile), dart format lib test, flutter analyze, flutter test, flutter build apk --debug. Check merged permissions, offline launch, SOS, retry, large text, dark mode and adaptive devices. Commit resolved lockfile and formatting after successful checks.
 - [ ] External dependency advisory and tool provenance checks remain unverified; no third-party tools installed. No SDK or APK execution performed. Phase 1 implementation candidate is not a verified phase completion.
+
+## Phase 1 Material migration
+
+Owner Windows verification: four tests passed, APK built, seven deprecated Material import notices. Migrated seven imports and restored original dependency constraint per official Flutter migration guide. Rerun all checks after migration; device and advisory checks pending. Lockfile resolution on laptop.
