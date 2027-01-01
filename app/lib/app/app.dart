@@ -4,6 +4,7 @@ import '../core/theme/app_motion.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_controller.dart';
 import '../core/theme/theme_scope.dart';
+import '../features/account/account_controller.dart';
 import '../features/onboarding/onboarding_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'app_viewport.dart';
@@ -15,11 +16,13 @@ class PortWiseApp extends StatelessWidget {
     this.themeMode = ThemeMode.system,
     this.controller,
     this.onboarding,
+    this.account,
   });
 
   final ThemeMode themeMode;
   final ThemeController? controller;
   final OnboardingController? onboarding;
+  final AccountController? account;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,7 @@ class PortWiseApp extends StatelessWidget {
         settings,
         reduceMotion: reduced,
         onboarding: onboarding,
+        account: account,
       ),
     );
   }

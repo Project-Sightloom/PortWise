@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../features/account/account_controller.dart';
+import '../features/account/presentation/account_screen.dart';
 import '../features/emergency/presentation/emergency_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/legal/presentation/document_screen.dart';
@@ -15,6 +17,7 @@ abstract final class AppRouter {
   static const privacy = '/privacy';
   static const terms = '/terms';
   static const licences = '/licences';
+  static const accountPage = '/account';
   static const settingsPage = '/settings';
   static const arrival = '/arrival';
 
@@ -22,13 +25,14 @@ abstract final class AppRouter {
     RouteSettings settings, {
     bool reduceMotion = false,
     OnboardingController? onboarding,
+    AccountController? account,
   }) {
     final Widget screen;
     switch (settings.name) {
       case '/':
         screen = onboarding == null
             ? const HomeScreen()
-            : LaunchGate(flow: onboarding);
+            : LaunchGate(flow: onboarding, account: account);
       case privacy:
         screen = const DocumentScreen(privacy: true);
       case terms:
@@ -37,9 +41,12 @@ abstract final class AppRouter {
         screen = const LicencesScreen();
       case arrival:
         screen = const SplashScreen(preview: true);
+      case accountPage:
+        if (account == null || onboarding?.step != LaunchStep.home) return null;
+        screen = AccountScreen(account: account);
       case settingsPage:
         if (onboarding == null || onboarding.step != LaunchStep.home) return null;
-        screen = SettingsScreen(flow: onboarding);
+        screen = SettingsScreen(flow: onboarding, account: account);
       case emergency:
         screen = const EmergencyScreen();
       default:

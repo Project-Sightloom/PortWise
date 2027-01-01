@@ -10,8 +10,8 @@ class OnboardingState {
     this.role,
   });
 
-  static const noticeVersion = 1;
-  static const termsVersion = 1;
+  static const noticeVersion = 2;
+  static const termsVersion = 2;
   static const languages = ['en', 'hi', 'ar'];
   static const currencies = ['USD', 'INR', 'EUR', 'GBP', 'SGD', 'AED'];
   static const roles = ['seafarer', 'visitor'];

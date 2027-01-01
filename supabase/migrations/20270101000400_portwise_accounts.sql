@@ -13,7 +13,7 @@ insert into pw_private.email_domains(domain) values
 create table pw_private.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null check (char_length(full_name) between 1 and 100
-    and full_name !~ '[[:cntrl:]]' and full_name ~ '[^[:space:]]'),
+    and full_name !~ '[[:cntrl:]]' and full_name ~ '[[:alpha:]]'),
   kind text not null check (kind in ('visitor', 'seafarer')),
   rank_code text check (rank_code is null or (kind = 'seafarer' and
     rank_code in ('deck','engine','electrical','catering','other'))),

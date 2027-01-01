@@ -44,7 +44,7 @@ void main() {
     expect(next.preferences.language, 'hi');
     expect(next.preferences.currency, 'INR');
     final outdated = OnboardingState.decode(
-      store.record!.replaceFirst('"terms":1', '"terms":0'),
+      store.record!.replaceFirst('"terms":${OnboardingState.termsVersion}', '"terms":0'),
     );
     expect(outdated.current, isFalse);
     expect(outdated.currency, 'INR');

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/onboarding_state.dart';
@@ -21,10 +22,16 @@ class _GuestOptionsState extends State<GuestOptions> {
   late String? _currency = widget.flow.preferences.currency;
   late String? _role = widget.flow.preferences.role;
 
-  Future<void> _save() async {
+  Future<void> _save({bool openAccount = false}) async {
     if (widget.flow.saving) return;
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     widget.flow.setLanguage(_language);
     await widget.flow.finish(currency: _currency, role: _role);
+    if (openAccount && navigator.mounted && route?.isCurrent == true) {
+      await navigator.pushNamed<void>(AppRouter.accountPage);
+      return;
+    }
     if (mounted && widget.editing) {
       final l = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,9 +86,16 @@ class _GuestOptionsState extends State<GuestOptions> {
         Text(l.roleNote, style: Theme.of(context).textTheme.bodySmall),
         gap,
         FilledButton(
-          onPressed: widget.flow.saving ? null : _save,
+          onPressed: widget.flow.saving ? null : () => _save(),
           child: Text(widget.editing ? l.save : l.guest),
         ),
+        if (!widget.editing) ...[
+          gap,
+          OutlinedButton(
+            onPressed: widget.flow.saving ? null : () => _save(openAccount: true),
+            child: Text(l.accountEntry),
+          ),
+        ],
       ],
     );
   }

@@ -23,11 +23,13 @@ class DocumentScreen extends StatelessWidget {
         ? [
             (l.summary, l.privacyShort),
             (l.stored, l.storedText),
+            (l.account, l.accountPrivacy),
             (l.control, l.controlText),
             (l.support, l.supportText),
           ]
         : [
             (l.eligibility, l.eligibilityText),
+            (l.account, l.accountTerms),
             (l.safety, l.safetyText),
             (l.licence, l.licenceText),
             (l.changes, l.changesText),

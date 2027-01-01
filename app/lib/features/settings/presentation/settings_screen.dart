@@ -5,14 +5,17 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../../account/account_controller.dart';
+import '../../account/presentation/account_entry.dart';
 import '../../legal/presentation/developer_contact.dart';
 import '../../onboarding/onboarding_controller.dart';
 import '../../onboarding/presentation/guest_options.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.flow});
+  const SettingsScreen({super.key, required this.flow, this.account});
 
   final OnboardingController flow;
+  final AccountController? account;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -41,6 +44,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (!mounted || confirmed != true) return;
+    final account = widget.account;
+    if (account != null && (account.busy || account.signedIn)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.signOutFirst)),
+      );
+      return;
+    }
     final cleared = await widget.flow.clearGuest();
     if (!mounted) return;
     if (cleared) {
@@ -71,6 +81,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.account case final account?) ...[
+              AccountEntry(account: account),
+              const Divider(),
+              gap,
+            ],
             Text(l.about, style: text.titleLarge),
             gap,
             const DeveloperContact(),

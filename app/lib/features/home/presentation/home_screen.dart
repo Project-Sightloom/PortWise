@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../../../shared/widgets/theme_selector.dart';
+import '../../account/account_controller.dart';
+import '../../account/presentation/account_entry.dart';
 import '../data/empty_port_local_store.dart';
 import '../data/port_repository.dart';
 import '../domain/port_summary.dart';
@@ -16,12 +18,14 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     this.showSettings = false,
+    this.account,
     this.sessionOnly = false,
     this.repository = const PortRepository(EmptyPortLocalStore()),
   });
 
   final PortRepository repository;
   final bool showSettings;
+  final AccountController? account;
   final bool sessionOnly;
 
   @override
@@ -61,6 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const HarbourHeading(),
+          if (widget.account case final account?)
+            AccountEntry(account: account, onlyIncomplete: true),
           if (widget.sessionOnly)
             Text(AppLocalizations.of(context).sessionOnly),
         ],

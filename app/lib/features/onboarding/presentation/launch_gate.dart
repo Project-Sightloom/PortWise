@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_motion.dart';
+import '../../account/account_controller.dart';
 import '../../home/presentation/home_screen.dart';
 import '../onboarding_controller.dart';
 import 'permission_education.dart';
@@ -9,9 +10,10 @@ import 'splash_screen.dart';
 import 'welcome_screen.dart';
 
 class LaunchGate extends StatelessWidget {
-  const LaunchGate({super.key, required this.flow});
+  const LaunchGate({super.key, required this.flow, this.account});
 
   final OnboardingController flow;
+  final AccountController? account;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -24,6 +26,7 @@ class LaunchGate extends StatelessWidget {
         LaunchStep.welcome => WelcomeScreen(flow: flow),
         LaunchStep.home => HomeScreen(
           showSettings: true,
+          account: account,
           sessionOnly: flow.sessionOnly,
         ),
       };
