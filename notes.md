@@ -41,3 +41,12 @@ Worldwide coverage, live prices and emergency contacts remain unverified. Free a
 - [ ] Plan Explore screen next.
 
 Documentation only; no code, assets, dependencies or backend changes. Search document creation succeeded despite a tool-call limit; read-back confirmed its content. Performance and live data remain untested.
+
+## Explore planning update
+
+- [x] Created and verified seven separate Explore and trip-flow documents.
+- [x] Recorded independent modules, map pins, optional GPS, floating trip bar, efficient circular routing and active-trip stop skipping/recalculation.
+- [ ] Verify routing engine, map licenses, offline routing and notification behavior before implementation.
+- [ ] Plan Plan Trip screen next.
+
+Documentation only; no code or backend changes.
