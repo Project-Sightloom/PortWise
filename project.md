@@ -67,6 +67,10 @@ Evaluate MapLibre with OpenStreetMap data, PMTiles for offline maps, Valhalla or
 
 See [research.md](research.md) for sources and [notes.md](notes.md) for progress and verification gaps.
 
+## Branding
+
+The [PortWise icon and Cinematic Port Arrival splash](docs/assets.md) are approved. Preserve both source images when preparing platform exports and animation.
+
 ## Detailed planning documents
 
 [Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Assets](docs/assets.md) · [Caching](docs/caching.md) · [Search](docs/search.md) · [Performance](docs/performance.md) · [Offline](docs/offline.md).
@@ -107,7 +111,7 @@ See [Authentication](docs/features/auth.md) and [Onboarding](docs/features/onboa
 
 ### Administration
 
-See [Admin Console](docs/features/admin-console.md) and [Admin Roles](docs/features/admin-roles.md). Proposed database architecture: Supabase PostgreSQL and local SQLite; private medical and document vault encrypted locally. Logo and splash screen on hold.
+See [Admin Console](docs/features/admin-console.md) and [Admin Roles](docs/features/admin-roles.md). Proposed database architecture: Supabase PostgreSQL and local SQLite; private medical and document vault encrypted locally.
 
 ### Database
 

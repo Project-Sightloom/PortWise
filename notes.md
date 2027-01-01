@@ -123,7 +123,7 @@ Documentation only; no implementation or backend changes.
 - [x] Documented owner-only role management and scoped delegated access.
 - [ ] Verify role enforcement, secure owner bootstrap/recovery, MFA, expiry/revocation, atomic approvals and rollback tests.
 - [ ] Complete database schema and access policies.
-- [ ] Logo and splash screen on hold.
+- [x] Logo and splash artwork approved. See [assets](docs/assets.md).
 
 Documentation only; no backend or account changes.
 
@@ -160,3 +160,9 @@ Documentation only; no backend or account changes.
 This update is planning only. No app, scanner, public policy site or deployment changes are included.
 
 - [x] Cross-checked the existing About section in docs/features/privacy-settings.md. Specified the three direct legal rows, search aliases, offline guest access and back navigation in docs/features/settings.md. No extra submenu or duplicate policy text.
+
+## Approved branding · main from 8f6b8e5
+
+- [x] Stored the two approved source PNGs under assets/branding and assets/splash. Verified PNG decoding, dimensions and matching Git blob IDs. Recorded provenance and checksums in assets/licenses.md.
+- [x] Updated docs/assets.md, docs/design-system.md and project.md to replace the branding hold and document the cinematic launch, first-run, returning and reduced-motion flows.
+- [ ] Prepare adaptive launcher and store exports, separate motion layers and test launch behavior after development is authorized. No runtime changes in this update.
