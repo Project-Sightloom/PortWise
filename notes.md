@@ -149,3 +149,12 @@ Documentation only; no backend or account changes.
 - [x] Kept archived entries for historical context only. The Flutter app and native Android plan differ. No framework migration, dependency installation, live API test or paid service activation.
 - [x] Checked 66 unique repository rows, six supporting links and new relative targets. `git diff --cached --check` passed on a temporary GitHub-sourced docs snapshot. Read back inventory, research and project files on main. External links were not exhaustively retested.
 - [ ] Before implementation, reconcile the stack and vet the exact tools needed for the first feature. Add new resources when a gap is found.
+
+## Legal and security planning · main
+
+- [x] Reviewed the onboarding, privacy settings and existing inventory. Added security references 67–77 for AI-assisted coding, mobile, server and supply-chain review. Selection does not enable tools.
+- [x] Recorded the owner-supplied public developer identity and contact in docs/legal-release.md. Linked the first-launch and Settings requirements and distinguished contextual notices from store declarations.
+- [x] Checked inventory numbering, links between the edited documents and formatting in a documentation-only snapshot.
+- [ ] Confirm production data flows, retention, audience, providers and applicable law before approving final policy text. Implement and test the listed screens only when development resumes.
+
+This update is planning only. No app, scanner, public policy site or deployment changes are included.
