@@ -78,3 +78,12 @@ Documentation only; no implementation or backend changes.
 - [ ] Plan Settings, Help and SOS next.
 
 Documentation only; no implementation or backend changes.
+
+## Settings planning update
+
+- [x] Created and verified three Settings planning documents.
+- [x] Recorded appearance, dashboard customization, travel preferences, cache preservation, privacy and independent modules.
+- [ ] Verify Android permissions, privacy compliance and backup security.
+- [ ] Plan Help and SOS next.
+
+Documentation only; no implementation or backend changes.
