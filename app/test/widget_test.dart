@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navyrix/app/app.dart';
 
@@ -14,5 +15,19 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('PortWise'), findsOneWidget);
+  });
+  testWidgets('SOS remains reachable with large text', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
+        child: child!,
+      ),
+      home: const PortWiseApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SOS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emergency help'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

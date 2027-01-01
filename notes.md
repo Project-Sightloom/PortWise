@@ -230,3 +230,11 @@ Planning only. No app changes, services, installs or deployments.
 - [x] No new packages, permissions, credentials, network clients or live services added. SQLite implementation and server authorization remain later-phase work; no sensitive storage is enabled.
 - [ ] Dependency/tool provenance and vulnerability audit, formatting, analyzer, widget/unit tests, device accessibility and APK remain unverified. Existing dependency manifest and lock unchanged. Owner requested laptop testing only after implementation.
 - [ ] Review remaining Phase 1 acceptance checks and resolve failures before completion. No claim of working APK.
+
+## Phase 1 implementation handoff candidate
+
+- [x] Removed unused material_ui direct dependency from manifest; lockfile deliberately left for SDK resolution on laptop. Do not treat old lockfile as audited.
+- [x] Android main manifest reviewed: no requested runtime permissions; disabled cleartext traffic and application backup as conservative defaults; updated launcher label. Merged manifest still needs verification.
+- [x] Added large-text SOS widget test. Reviewed current shell scope against roadmap; no live emergency actions, network clients, sensitive storage or privileged credentials introduced.
+- [ ] Laptop: flutter pub get (regenerate lockfile), dart format lib test, flutter analyze, flutter test, flutter build apk --debug. Check merged permissions, offline launch, SOS, retry, large text, dark mode and adaptive devices. Commit resolved lockfile and formatting after successful checks.
+- [ ] External dependency advisory and tool provenance checks remain unverified; no third-party tools installed. No SDK or APK execution performed. Phase 1 implementation candidate is not a verified phase completion.

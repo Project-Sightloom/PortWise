@@ -1,6 +1,6 @@
 # PortWise development and testing roadmap
 
-**Plan approved. Implementation has not started.** Follow the [Flutter and Dart stack](technology-stack.md) for Android first, preserving iOS compatibility. Use the [project index](../project.md) for feature requirements. Each phase builds on the previous working app.
+**Plan approved. Phase 1 implementation is underway; runtime verification is pending.** Follow the [Flutter and Dart stack](technology-stack.md) for Android first, preserving iOS compatibility. Use the [project index](../project.md) for feature requirements. Each phase builds on the previous working app.
 
 Start with modular files, offline storage boundaries, security controls and SOS access without login or GPS. Later phases complete those features. Use clearly labelled test data until verified services are available. Never present sample contacts, gate access or alerts as live information.
 
