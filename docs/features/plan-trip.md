@@ -1,0 +1,3 @@
+# Plan Trip
+
+Main screen: My trips, Upcoming, History; New trip, active trip summary with route preview, visited progress, remaining budget, next stop and Continue trip; saved drafts. Manual trip selects places in Explore; Smart Trip uses rule-based suggestions without paid AI. Preferences: port, available time (presets/custom), per-person budget, walking/taxi/public/mixed transport, solo/group, interests. Configure start gate/location, all-aboard deadline, time basis and safety buffer according to root project planner rules. Reuse trip-flow for routing, active controls and notifications. Separate TripScreen, TripCreator, ManualTripBuilder, SmartTripBuilder, TripPreferences, TripDrafts, TripHistory, TripRepository and TripState; shared logic and tests, no duplication.
