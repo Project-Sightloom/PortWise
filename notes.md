@@ -242,3 +242,9 @@ Planning only. No app changes, services, installs or deployments.
 ## Phase 1 Material migration
 
 Owner Windows verification: four tests passed, APK built, seven deprecated Material import notices. Migrated seven imports and restored original dependency constraint per official Flutter migration guide. Rerun all checks after migration; device and advisory checks pending. Lockfile resolution on laptop.
+
+## Phase 1 owner verification checkpoint
+
+- Source migration commit: 1f62cb63d295684fe7059118f0a90eca54b3c9c3. Owner reported dependency resolution, analyzer zero issues, 4/4 automated tests passed, debug APK built in 10.3 seconds on Windows. APK path app/build/app/outputs/flutter-apk/app-debug.apk.
+- Owner reported 12/12 Android device checks passed: install/launch, unavailable state, retry, SOS, back navigation, airplane-mode launch, offline SOS, GPS disabled, dark mode, maximum font size, landscape and relaunch.
+- Functional verification passed on owner's phone. Remaining: dependency advisory audit, tool provenance, merged manifest, expanded/foldable device matrix and local resolved lockfile/formatting reconciliation. No live SOS, network or sensitive storage enabled. Do not claim full security audit or release readiness.
