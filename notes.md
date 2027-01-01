@@ -68,3 +68,13 @@ Documentation only; no code, dependencies or backend changes.
 - [ ] Plan Saved screen next.
 
 Documentation only; no implementation or backend changes.
+
+## Saved planning update
+
+- [x] Created and verified Saved, downloads and document vault planning documents.
+- [x] Recorded independent modules, bookmark/download separation, custom collections, selective offline packs and private encrypted documents.
+- [x] Approved planning for all five main navigation screens recorded.
+- [ ] Verify offline map licensing, download sizes, storage limits and encryption.
+- [ ] Plan Settings, Help and SOS next.
+
+Documentation only; no implementation or backend changes.
