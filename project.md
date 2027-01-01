@@ -15,13 +15,13 @@ PortWise helps seafarers decide where they can go during shore leave, what it wi
 
 | Screen | What sailors can do |
 | --- | --- |
-| Home | Check upcoming ports, local and ship time, weather and exchange rates. |
+| Home | Compact selected-port dashboard; see [Home requirements](docs/features/home.md). |
 | Explore | Search ports, terminals, permitted pickup points, transport, shops, food, attractions and seafarer services on a map. |
 | Plan Trip | Build a shore leave itinerary for one sailor or a crew. |
 | Community | Review places, suggest corrections and reuse shared itineraries. |
 | Saved | Open downloaded port guides, maps, addresses, tickets and plans offline. |
 
-Keep SOS accessible from every main screen without login.
+See [navigation requirements](docs/navigation.md) for dock order, top bar, animations and SOS access.
 
 ## Smart Shore Leave Planner
 
@@ -66,3 +66,9 @@ Put Add information, Suggest an edit, Report an issue and Still accurate? on eac
 Evaluate MapLibre with OpenStreetMap data, PMTiles for offline maps, Valhalla or OSRM for routing, and Wikidata or Wikivoyage for destination information. Prefer official sources for tickets, restrictions and emergency contacts. Check licences, attribution, offline redistribution, update frequency and hosting costs before integration.
 
 See [research.md](research.md) for sources and [notes.md](notes.md) for progress and verification gaps.
+
+## Detailed planning documents
+
+[Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Assets](docs/assets.md) · [Caching](docs/caching.md) · [Search](docs/search.md) · [Performance](docs/performance.md) · [Offline](docs/offline.md).
+
+These documents own their respective detailed requirements; the project overview retains product scope and planner safety rules.
