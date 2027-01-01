@@ -202,3 +202,10 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [ ] Test delivery, permissions, deduplication and restart behavior on devices when development is authorized. Next plan offline downloads and conflict handling.
 
 Planning only. No app changes, services, installs or deployments.
+
+## Offline downloads and Smart Sync approved · main from 112c9a8
+
+- [x] Reviewed existing Saved, download, cache and notification requirements. Extended docs/features/downloads.md with four packages, opt-in upcoming ports and recovery. Linked the shared manager from Saved and Settings.
+- [x] Defined Ship Internet Mode in docs/features/data-settings.md and account-scoped sync and conflict review in docs/offline.md. Updated project.md.
+- [x] Checked new links, package choices and documentation formatting. No runtime code, installations, backend changes or Flutter commands.
+- [ ] Verify redistribution rights, actual storage estimates, routing support, usage accounting and interrupted or conflicting sync on devices. Next planning topic is the development and testing roadmap.

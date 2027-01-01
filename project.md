@@ -93,7 +93,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 
 ### Saved library details
 
-[Saved](docs/features/saved.md), [download management](docs/features/downloads.md) and [document vault](docs/features/document-vault.md) own detailed requirements.
+[Saved](docs/features/saved.md), [port packages and Download Manager](docs/features/downloads.md), [Smart Sync](docs/offline.md#smart-sync), [Ship Internet Mode](docs/features/data-settings.md#ship-internet-mode) and [document vault](docs/features/document-vault.md) own detailed requirements.
 
 ### Settings details
 
