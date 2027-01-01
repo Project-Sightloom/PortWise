@@ -3,13 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/sos_button.dart';
 import 'port_arrival.dart';
 
 class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key, this.preview = false});
+  const SplashScreen({super.key, this.preview = false, this.onFinished});
 
   final bool preview;
+  final VoidCallback? onFinished;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -20,7 +22,18 @@ class SplashScreen extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const Center(child: PortArrival()),
+            if (preview)
+              const Center(child: PortArrival())
+            else
+              Semantics(
+                button: true,
+                hint: AppLocalizations.of(context).nextStep,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onFinished,
+                  child: Center(child: PortArrival(onFinished: onFinished)),
+                ),
+              ),
             Align(
               alignment: AlignmentDirectional.topEnd,
               child: Padding(

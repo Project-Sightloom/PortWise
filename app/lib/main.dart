@@ -34,10 +34,7 @@ Future<void> main() async {
       account: account,
     ),
   );
-  await Future.wait([
-    appearance.restore(preferences.read),
-    guest.restore(firstFrame: WidgetsBinding.instance.endOfFrame),
-  ]);
+  await Future.wait([appearance.restore(preferences.read), guest.restore()]);
   // Returning OAuth callbacks can arrive after an OS process restart.
   if (guest.step == LaunchStep.home) await account.connect();
 }

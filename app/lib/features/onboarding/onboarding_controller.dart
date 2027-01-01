@@ -21,7 +21,7 @@ class OnboardingController extends ChangeNotifier {
   bool _sessionOnly = false;
   bool get sessionOnly => _sessionOnly;
 
-  Future<void> restore({Future<void>? firstFrame}) async {
+  Future<void> restore() async {
     if (_step != LaunchStep.loading) return;
     try {
       final raw = await _repository.read().timeout(_timeout);
@@ -30,8 +30,6 @@ class OnboardingController extends ChangeNotifier {
       // Corrupt values, missing platform storage and timeouts fail closed.
       _preferences = const OnboardingState();
     }
-    // Read in parallel with the first frame. Never wait for a branding timer.
-    if (firstFrame != null) await firstFrame;
     _language = _preferences.language;
     _step = _preferences.current ? LaunchStep.home : LaunchStep.review;
     notifyListeners();

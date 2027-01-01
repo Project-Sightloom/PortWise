@@ -305,3 +305,10 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - [x] Updated version 2 privacy and terms notices, localised screens, Android HTTPS permission and callback handling. The optional Supabase Flutter client is pinned to 2.18.6 (MIT). Reviewed upstream API source and storage options. No SDK installation, project creation, service activation, data migration or email sent here.
 - [x] Source review checked references, 150 keys in each of English, Hindi and Arabic, and client/server operation names. Added controller, profile, widget and SQL denial cases. See supabase/README.md for setup and acceptance cases.
 - [ ] Runtime is unverified. Owner requested no cloud execution, builds or CI. No dependency resolution, analyzer, Flutter or SQL test run, OAuth callback, email delivery or device check. Refresh the lockfile and review transitive advisories on the owner SDK before live use. No live backend, identity proofing or approval process is enabled. Production needs approved review controls and the legal release checklist. Phase 5 remains separate.
+
+## Cold launch splash fix (base 8b8dbf23)
+
+- [x] The owner saw the updated icon but no cinematic launch. The registered PNG is present. The old gate could dismiss the image placeholder when preferences finished before the first decoded frame.
+- [x] Added widget regression cases for a decoded 852-pixel-wide frame with fast preference restoration, both first launch and returning guest, reduced motion, early SOS and skip before restoration.
+- [x] LaunchGate now waits for both local state and the single decoded scene, with tap to skip, immediate error fallback and a 6-second stall bound. Removed first-frame coupling in main and the onboarding controller. Settings replay remains independent and the wide privacy layout uses a still.
+- [x] Reviewed startup references and bundled asset registration. No Android resource, account or permission changes. No cloud execution, Flutter tests, build or CI run per owner instruction. Cold launch on the owner phone remains unverified.

@@ -54,7 +54,7 @@ class _PrivacyReviewState extends State<PrivacyReview> {
                   if (MediaQuery.sizeOf(context).width >= AppSpacing.medium)
                     const SizedBox(
                       height: 310,
-                      child: Center(child: PortArrival()),
+                      child: Center(child: PortArrival(still: true)),
                     ),
                   LanguageSelection(
                     value: widget.flow.language,

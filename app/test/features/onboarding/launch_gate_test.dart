@@ -4,6 +4,7 @@ import 'package:navyrix/app/app.dart';
 import 'package:navyrix/features/account/account_controller.dart';
 import 'package:navyrix/features/onboarding/data/onboarding_repository.dart';
 import 'package:navyrix/features/onboarding/onboarding_controller.dart';
+import 'package:navyrix/features/onboarding/presentation/port_arrival.dart';
 import 'package:navyrix/features/onboarding/presentation/splash_screen.dart';
 
 class _GuestStore implements OnboardingRepository {
@@ -30,7 +31,88 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _skipArrival(WidgetTester tester) async {
+  await tester.tap(find.byType(PortArrival).first);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  for (final returning in [false, true]) {
+    testWidgets('Cold launch shows decoded art before routing, returning=$returning', (
+      tester,
+    ) async {
+      final store = _GuestStore();
+      if (returning) {
+        final previous = OnboardingController(store);
+        await previous.restore();
+        previous.acknowledge();
+        previous.welcome();
+        await previous.finish();
+        previous.dispose();
+      }
+      final flow = OnboardingController(store);
+      addTearDown(flow.dispose);
+      // Preload the bundled image outside the fake clock so this test checks
+      // a decoded frame, not just the existence of the splash scaffold.
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      final context = tester.element(find.byType(ScaffoldMessenger));
+      await tester.runAsync(() async {
+        await precacheImage(const AssetImage(PortArrival.asset), context);
+      });
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: const Size(800, 600),
+            disableAnimations: returning,
+          ),
+          child: PortWiseApp(onboarding: flow),
+        ),
+      );
+      await flow.restore();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.byType(SplashScreen), findsOneWidget);
+      final raw = find.descendant(
+        of: find.byType(PortArrival),
+        matching: find.byType(RawImage),
+      );
+      expect(tester.widget<RawImage>(raw.first).image?.width, 852);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(find.text('Offline port guide'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pumpAndSettle();
+      expect(find.byType(SplashScreen), findsNothing);
+      if (returning) {
+        expect(find.text('Offline port guide'), findsOneWidget);
+      } else {
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Splash SOS works before restore and skip still respects setup', (
+    tester,
+  ) async {
+    final flow = OnboardingController(_GuestStore());
+    addTearDown(flow.dispose);
+    await tester.pumpWidget(PortWiseApp(onboarding: flow));
+    await tester.tap(find.text('SOS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Emergency help'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byType(PortArrival).first);
+    await tester.pump();
+    expect(flow.step, LaunchStep.loading);
+    expect(find.byType(SplashScreen), findsOneWidget);
+    await flow.restore();
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckboxListTile), findsNWidgets(2));
+  });
+
   testWidgets('Read terms and open SOS without agreeing or writing', (
     tester,
   ) async {
@@ -48,7 +130,7 @@ void main() {
     );
     expect(find.byType(SplashScreen), findsOneWidget);
     await flow.restore();
-    await tester.pumpAndSettle();
+    await _skipArrival(tester);
     expect(find.byType(CheckboxListTile), findsNWidgets(2));
     final next = find.widgetWithText(FilledButton, 'Continue');
     expect(tester.widget<FilledButton>(next).onPressed, isNull);
@@ -78,7 +160,7 @@ void main() {
     flow.acknowledge();
     flow.welcome();
     await tester.pumpWidget(PortWiseApp(onboarding: flow, account: account));
-    await tester.pumpAndSettle();
+    await _skipArrival(tester);
     await _tap(tester, find.text('Sign in or create an account'));
     expect(flow.step, LaunchStep.home);
     final guestRecord = store.data;
@@ -110,7 +192,7 @@ void main() {
     addTearDown(flow.dispose);
     await flow.restore();
     await tester.pumpWidget(PortWiseApp(onboarding: flow));
-    await tester.pumpAndSettle();
+    await _skipArrival(tester);
     await _tap(tester, find.byType(CheckboxListTile).first);
     final next = find.widgetWithText(FilledButton, 'Continue');
     expect(tester.widget<FilledButton>(next).onPressed, isNull);
@@ -129,7 +211,7 @@ void main() {
     addTearDown(returning.dispose);
     await returning.restore();
     await tester.pumpWidget(PortWiseApp(onboarding: returning));
-    await tester.pumpAndSettle();
+    await _skipArrival(tester);
     expect(find.text('Offline port guide'), findsOneWidget);
     expect(find.byType(CheckboxListTile), findsNothing);
     expect(tester.takeException(), isNull);
