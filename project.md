@@ -116,3 +116,7 @@ Approved logical architecture: [database.md](docs/database.md). First-launch pri
 ### Data providers
 
 See [data providers and automatic failover](docs/data-providers.md). Licensed free providers first, automatic quota-aware fallback, no automatic paid upgrades.
+
+### Technology stack
+
+See [approved Android stack](docs/technology-stack.md).
