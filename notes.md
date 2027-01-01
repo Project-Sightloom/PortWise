@@ -111,7 +111,7 @@ Documentation only; no implementation or backend changes.
 - [x] Recorded direct verified-provider sign-in, trusted domain allowlist, disposable email blocking, manual ownership verification security exception, guest migration and permissions.
 - [x] All nine core screen plans recorded.
 - [ ] Verify current auth provider capabilities, costs, allowlist edge cases, account linking and privacy compliance.
-- [ ] Plan branding, database, data sources, security, stack, development roadmap and testing.
+- [x] Plan branding, database, data sources, security, stack, development roadmap and testing.
 
 Documentation only; no implementation or backend changes.
 
@@ -208,4 +208,10 @@ Planning only. No app changes, services, installs or deployments.
 - [x] Reviewed existing Saved, download, cache and notification requirements. Extended docs/features/downloads.md with four packages, opt-in upcoming ports and recovery. Linked the shared manager from Saved and Settings.
 - [x] Defined Ship Internet Mode in docs/features/data-settings.md and account-scoped sync and conflict review in docs/offline.md. Updated project.md.
 - [x] Checked new links, package choices and documentation formatting. No runtime code, installations, backend changes or Flutter commands.
-- [ ] Verify redistribution rights, actual storage estimates, routing support, usage accounting and interrupted or conflicting sync on devices. Next planning topic is the development and testing roadmap.
+- [ ] Verify redistribution rights, actual storage estimates, routing support, usage accounting and interrupted or conflicting sync on devices.
+
+## Development roadmap approved · main from 6293c43
+
+- [x] Recorded all 12 phases, the APK handoff and release checklist in docs/roadmap.md. Linked the roadmap from project.md.
+- [x] Checked phase order, documentation links and formatting. This approval covers planning only. No development, Flutter commands, builds, deployments or cloud provisioning.
+- [ ] First implementation milestone after authorization is Phase 1. Check the existing Flutter baseline, plan the smallest modular changes and record the first APK and test evidence when available.

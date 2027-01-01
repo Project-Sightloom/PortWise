@@ -1,6 +1,6 @@
 # PortWise
 
-**Planning stage.** The features below describe the intended app.
+**Planning stage.** The features below describe the intended app. See the [approved 12-phase roadmap](docs/roadmap.md) for development order, test APK handoffs and release checks.
 
 PortWise helps seafarers decide where they can go during shore leave, what it will cost and when they need to head back. It covers ports worldwide and supports multiple languages. Singapore is an example, not a coverage limit.
 
