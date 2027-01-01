@@ -72,3 +72,7 @@ See [research.md](research.md) for sources and [notes.md](notes.md) for progress
 [Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Assets](docs/assets.md) · [Caching](docs/caching.md) · [Search](docs/search.md) · [Performance](docs/performance.md) · [Offline](docs/offline.md).
 
 These documents own their respective detailed requirements; the project overview retains product scope and planner safety rules.
+
+### Explore and trip flow
+
+Detailed requirements: [Explore](docs/features/explore.md), [place details](docs/features/place-details.md), [terminals](docs/features/port-terminals.md), [maps](docs/features/maps.md), [filters](docs/features/filters.md), [transport](docs/features/transport.md), [trip flow](docs/features/trip-flow.md). These documents own detailed UI and flow requirements; existing planner safety rules remain authoritative.
