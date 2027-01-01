@@ -6,7 +6,7 @@ PortWise helps seafarers decide where they can go during shore leave, what it wi
 
 ## Product decisions
 
-- Android package `com.portwise.navyrix` and a companion website
+- Flutter and Dart for Android first (`com.portwise.navyrix`), with iOS compatibility from the start and a companion website
 - Supabase for backend services
 - All features free for users, including offline downloads and emergency help
 - Prefer open-source tools and licensed public data. Track infrastructure costs separately.
@@ -123,7 +123,7 @@ See [data providers and automatic failover](docs/data-providers.md). Licensed fr
 
 ### Technology stack
 
-See [approved Android stack](docs/technology-stack.md).
+See [approved Flutter, Dart and Supabase stack](docs/technology-stack.md).
 
 ### Development resources
 

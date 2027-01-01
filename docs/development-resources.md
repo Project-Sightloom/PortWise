@@ -1,11 +1,11 @@
 # PortWise development resources
 
-The inventory contains 77 repository references including 11 security additions (67–77), plus six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
+The inventory contains 83 repository references including 11 security additions (67–77) and six Flutter resources (78–83), plus six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
 
 ## How to use the list
 
 - Select the smallest useful set for each task. Compare overlapping tools and reuse platform capabilities first. A listing alone does not authorize installation, data sharing, paid services or reuse of assets.
-- The [Android plan](technology-stack.md) describes Kotlin and Compose. The [current app manifest](../app/pubspec.yaml) uses Flutter. Apply design and testing ideas across platforms. Keep Compose implementations as references unless the native stack is selected for that work. This inventory makes no migration decision.
+- The [approved stack](technology-stack.md) uses the existing Flutter app. Keep Kotlin and Compose entries as Android-specific references. Use the Flutter choices below for shared application work.
 - Before adoption check the exact release, source, permissions, hooks, maintenance, vulnerabilities, commercial licence and attribution. Skip unlicensed or unsuitable tools. Record the decision, version, cost, data access and removal steps in [notes](../notes.md). Keep private project data out of external tools.
 - Use original branding and illustrations. Review Home with real port names, denied location, cached data and no active trip. Keep SOS reachable. Test rapid dock switching, partial cord release, reduced motion, large text and RTL. Compare the approved screen with device captures before accepting a new screenshot baseline.
 - For new providers and app examples, consult [research](../research.md) and [provider rules](data-providers.md). Append future tools with their purpose and review status.
@@ -140,6 +140,19 @@ Use these as defensive review candidates for PortWise. Start with human review o
 | 77 | [MobSF/Mobile-Security-Framework-MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) | Inspect our release APK locally for unexpected permissions, exported components and sensitive logging. |
 
 Review generated code and the tests together. Verify that clients cannot grant themselves sailor or admin roles. Keep private documents out of logs, backups, reports and prompts. Before release, reconcile build findings with the [legal checklist](legal-release.md). A tool entry does not mean that it has run.
+
+## Flutter and Dart
+
+| ID | GitHub source | Intended use |
+| --- | --- | --- |
+| 78 | [flutter/flutter](https://github.com/flutter/flutter) | Flutter widgets and animations in place of Compose UI. Use widget and golden tests for shared screens. |
+| 79 | [flutter/packages](https://github.com/flutter/packages) | Review first-party plugins and go_router for navigation, deep links and tab state. |
+| 80 | [flutter/devtools](https://github.com/flutter/devtools) | Inspect Flutter layouts, rendering time and memory. Retain native diagnostics when needed. |
+| 81 | [supabase/supabase-flutter](https://github.com/supabase/supabase-flutter) | Evaluate the shared client for authentication and authorized data access. |
+| 82 | [simolus3/drift](https://github.com/simolus3/drift) | Evaluate typed SQLite access and migrations in place of Android-only Room. |
+| 83 | [flutter/agent-plugins](https://github.com/flutter/agent-plugins) | Review Flutter and Dart development skills before enabling individual tools. |
+
+Start with Dart analysis and Flutter tests. Keep Compose lint and screenshot tools scoped to any actual native Compose code. These entries are research references and candidates, not installed dependencies.
 
 ## Supporting resources
 

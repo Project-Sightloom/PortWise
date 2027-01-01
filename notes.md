@@ -37,7 +37,7 @@ Worldwide coverage, live prices and emergency contacts remain unverified. Free a
 
 - [x] Created and read back nine separate planning documents linked from project.md.
 - [x] Recorded curved animated dock, theme cord, original assets, compact Home, GPS-optional browsing, SOS jurisdiction separation, modular architecture, cache/search/offline and performance targets.
-- [ ] Verify provider terms, cache intervals, Android stack, asset licenses and performance targets before implementation.
+- [ ] Verify provider terms, cache intervals, Android compatibility, asset licenses and performance targets before implementation.
 - [ ] Plan Explore screen next.
 
 Documentation only; no code, assets, dependencies or backend changes. Search document creation succeeded despite a tool-call limit; read-back confirmed its content. Performance and live data remain untested.
@@ -136,9 +136,9 @@ Documentation only; no backend or account changes.
 
 - [x] Approved provider strategy and automatic quota-aware failover documented.
 - [ ] Verify provider licensing, commercial quotas, coverage and costs; test failover and recovery.
-- [ ] Next: Android technology stack and open-source libraries.
+- [x] Stack and development resources selected for planning.
 
-- [x] Approved Android technology stack documented.
+- [x] Original native Android proposal superseded by the Flutter decision below.
 - [ ] Verify versions, licences, compatibility and install/test dependencies.
 - [ ] Vet individual tools and memory systems before installation.
 
@@ -148,7 +148,7 @@ Documentation only; no backend or account changes.
 - [x] Checked Public APIs and both Android and Flutter Awesome Apps directories. Recorded provider constraints and offline interaction examples in research.md. The directory owner was unspecified, so both platforms were covered.
 - [x] Kept archived entries for historical context only. The Flutter app and native Android plan differ. No framework migration, dependency installation, live API test or paid service activation.
 - [x] Checked 66 unique repository rows, six supporting links and new relative targets. `git diff --cached --check` passed on a temporary GitHub-sourced docs snapshot. Read back inventory, research and project files on main. External links were not exhaustively retested.
-- [ ] Before implementation, reconcile the stack and vet the exact tools needed for the first feature. Add new resources when a gap is found.
+- [ ] Before implementation, vet the exact tools needed for the first feature. Add new resources when a gap is found.
 
 ## Legal and security planning · main
 
@@ -173,3 +173,10 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [x] Reviewed Android and Play guidance. Linked docs/adaptive-layouts.md from project.md. Use window size and posture so Fold, Flip, tablet and split-screen changes preserve the active task.
 - [x] Checked planning links and formatting. This update changes documentation only.
 - [ ] Verify minimum OS, optional hardware, target API, native libraries and actual Play catalogue coverage before release. Run the adaptive layout test matrix once development is authorized.
+
+## Flutter stack approved · main from f93375b
+
+- [x] Matched the decision to the existing Flutter manifest. Continue Flutter and Dart with Supabase Auth and PostgreSQL, mobile SQLite, Android first and iOS compatibility from the start. Preserve the companion website.
+- [x] Updated docs/technology-stack.md, docs/architecture.md and project.md. Added six Flutter references (78–83) in docs/development-resources.md. Retained native references for platform-specific work.
+- [x] Checked documentation links, inventory numbering and diff. Planning only. No Flutter commands, code changes, dependency installs, cloud provisioning or builds.
+- [ ] Next plan backend access rules for guests, members, verified sailors, admins and the owner. Confirm plugin compatibility and iOS build readiness before claiming platform support.
