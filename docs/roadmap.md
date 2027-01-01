@@ -1,6 +1,6 @@
 # PortWise development and testing roadmap
 
-**Plan approved. Phase 1 implementation is underway; runtime verification is pending.** Follow the [Flutter and Dart stack](technology-stack.md) for Android first, preserving iOS compatibility. Use the [project index](../project.md) for feature requirements. Each phase builds on the previous working app.
+**Phase 1 functional foundation verified on owner hardware; comprehensive manual testing deferred to Phase 12 by owner approval.** Follow the [Flutter and Dart stack](technology-stack.md) for Android first, preserving iOS compatibility. Use the [project index](../project.md) for feature requirements. Each phase builds on the previous working app.
 
 Start with modular files, offline storage boundaries, security controls and SOS access without login or GPS. Later phases complete those features. Use clearly labelled test data until verified services are available. Never present sample contacts, gate access or alerts as live information.
 
@@ -24,10 +24,10 @@ Start with modular files, offline storage boundaries, security controls and SOS 
 ## Required at every phase
 
 - Review code and visuals against [architecture](architecture.md) and the [design system](design-system.md). Give each independent screen, widget, controller, repository, service, model and substantial calculation a separate file. Reuse shared logic.
-- Run formatting, static analysis, focused tests and regression tests for existing flows. Check light and dark themes, accessibility, Fold, Flip, tablet, slow network and offline operation. Record any inapplicable or blocked checks with reasons.
-- Review permissions, dependencies, secrets and [security boundaries](security.md). Check memory, battery and responsiveness on representative devices. Distinguish measurements from estimates.
+- Run formatting, static analysis, focused tests and regression tests for existing flows. Check affected behavior with focused automated tests; defer the comprehensive manual device and accessibility matrix to Phase 12. Record any inapplicable, deferred or blocked checks with reasons.
+- Review permissions, dependencies, secrets and [security boundaries](security.md). Review performance risks during implementation; conduct sustained memory, battery and responsiveness measurements in Phase 12. Distinguish measurements from estimates.
 - Commit the scoped changes and update [notes](../notes.md) with test results, outstanding issues and the next step. Avoid committing signing keys, private data or credentials.
-- Provide a working Android test APK for the owner at each phase. Identify the source commit, build version, artifact location, test steps and known limitations. Verify install and launch before marking the handoff complete. Flag missing builds or untested behavior explicitly.
+- Provide a working Android test APK for the owner at each phase. Identify the source commit, build version, artifact location, test steps and known limitations. Record install and launch evidence when available; owner manual testing may be consolidated in Phase 12. Flag missing builds or untested behavior explicitly; do not claim a verified handoff without evidence.
 
 ## Final release checks
 
