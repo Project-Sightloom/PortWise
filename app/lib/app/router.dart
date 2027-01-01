@@ -2,18 +2,44 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/emergency/presentation/emergency_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/legal/presentation/document_screen.dart';
+import '../features/legal/presentation/licences_screen.dart';
+import '../features/onboarding/onboarding_controller.dart';
+import '../features/onboarding/presentation/launch_gate.dart';
+import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 
 abstract final class AppRouter {
   static const emergency = '/emergency';
 
+  static const privacy = '/privacy';
+  static const terms = '/terms';
+  static const licences = '/licences';
+  static const settingsPage = '/settings';
+  static const arrival = '/arrival';
+
   static Route<void>? generate(
     RouteSettings settings, {
     bool reduceMotion = false,
+    OnboardingController? onboarding,
   }) {
     final Widget screen;
     switch (settings.name) {
       case '/':
-        screen = const HomeScreen();
+        screen = onboarding == null
+            ? const HomeScreen()
+            : LaunchGate(flow: onboarding);
+      case privacy:
+        screen = const DocumentScreen(privacy: true);
+      case terms:
+        screen = const DocumentScreen(privacy: false);
+      case licences:
+        screen = const LicencesScreen();
+      case arrival:
+        screen = const SplashScreen(preview: true);
+      case settingsPage:
+        if (onboarding == null || onboarding.step != LaunchStep.home) return null;
+        screen = SettingsScreen(flow: onboarding);
       case emergency:
         screen = const EmergencyScreen();
       default:

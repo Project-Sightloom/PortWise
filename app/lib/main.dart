@@ -6,6 +6,8 @@ import 'app/app.dart';
 import 'core/theme/font_licenses.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/theme/theme_preferences.dart';
+import 'features/onboarding/data/onboarding_repository.dart';
+import 'features/onboarding/onboarding_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,10 +20,14 @@ Future<void> main() async {
     }
   }
   final preferences = ThemePreferences();
-  final mode = await preferences.read();
-  runApp(
-    PortWiseApp(
-      controller: ThemeController(mode: mode, save: preferences.write),
-    ),
+  final appearance = ThemeController(
+    mode: ThemeMode.system,
+    save: preferences.write,
   );
+  final guest = OnboardingController(LocalOnboardingRepository());
+  runApp(PortWiseApp(controller: appearance, onboarding: guest));
+  await Future.wait([
+    appearance.restore(preferences.read),
+    guest.restore(firstFrame: WidgetsBinding.instance.endOfFrame),
+  ]);
 }

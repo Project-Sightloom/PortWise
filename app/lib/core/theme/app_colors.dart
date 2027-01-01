@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
+  static const launchNavy = Color(0xFF022D5A);
   static const ink = Color(0xFF10243A);
   static const dayBackground = Color(0xFFF4F7FA);
   static const nightBackground = Color(0xFF071725);

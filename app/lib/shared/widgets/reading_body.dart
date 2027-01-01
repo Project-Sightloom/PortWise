@@ -38,7 +38,9 @@ class ReadingBody extends StatelessWidget {
               bounds.maxWidth >= AppSpacing.medium &&
               bounds.maxHeight >= 480 &&
               scale <= 1.3;
-          final actionWidth = bounds.maxWidth - 2 * AppSpacing.screen;
+          final actionWidth = bounds.maxWidth -
+              2 * AppSpacing.screen -
+              (back ? AppSpacing.touchTarget : 0);
           final width = split && bounds.maxWidth >= AppSpacing.expanded
               ? AppSpacing.wideContent
               : AppSpacing.readingWidth;

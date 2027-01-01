@@ -1,0 +1,42 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/sos_button.dart';
+import 'port_arrival.dart';
+
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key, this.preview = false});
+
+  final bool preview;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: Scaffold(
+      backgroundColor: AppColors.launchNavy,
+      body: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Center(child: PortArrival()),
+            Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.small),
+                child: Row(
+                  children: [
+                    if (preview) const BackButton(color: AppColors.daySurface),
+                    const Spacer(),
+                    const SosButton(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

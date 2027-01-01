@@ -1,0 +1,116 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/reading_body.dart';
+import '../../../shared/widgets/sos_button.dart';
+import '../../legal/presentation/developer_contact.dart';
+import '../../onboarding/onboarding_controller.dart';
+import '../../onboarding/presentation/guest_options.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key, required this.flow});
+
+  final OnboardingController flow;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String _query = '';
+
+  Future<void> _reset() async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l.resetGuest),
+        content: Text(l.resetExplanation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l.resetGuest),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    final cleared = await widget.flow.clearGuest();
+    if (!mounted) return;
+    if (cleared) {
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.resetFailed)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final rows = [
+      (l.privacy, AppRouter.privacy, 'privacy'),
+      (l.terms, AppRouter.terms, 'terms'),
+      (l.licences, AppRouter.licences, 'licenses licences'),
+    ].where((row) => '${row.$1} ${row.$3}'.toLowerCase().contains(_query));
+    final showArrival = 'splash'.contains(_query) ||
+        l.arrival.toLowerCase().contains(_query);
+    const gap = SizedBox(height: AppSpacing.screen);
+    return Scaffold(
+      body: ReadingBody(
+        title: l.settings,
+        actions: const [SosButton()],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.about, style: text.titleLarge),
+            gap,
+            const DeveloperContact(),
+            gap,
+            Text(l.legal, style: text.titleMedium),
+            TextField(
+              decoration: InputDecoration(
+                labelText: l.search,
+                prefixIcon: const Icon(Icons.search),
+              ),
+              onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+            ),
+            if (rows.isEmpty && !showArrival) Text(l.noResults),
+            for (final row in rows)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(row.$1),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, row.$2),
+              ),
+            if (showArrival)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.play_circle_outline),
+                title: Text(l.arrival),
+                onTap: () => Navigator.pushNamed(context, AppRouter.arrival),
+              ),
+            const Divider(),
+            gap,
+            ListenableBuilder(
+              listenable: widget.flow,
+              builder: (context, child) => GuestOptions(
+                flow: widget.flow,
+                editing: true,
+              ),
+            ),
+            TextButton(onPressed: _reset, child: Text(l.resetGuest)),
+          ],
+        ),
+      ),
+    );
+  }
+}

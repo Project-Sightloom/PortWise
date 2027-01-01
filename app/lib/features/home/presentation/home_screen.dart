@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/data/local_read_result.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
@@ -14,10 +15,14 @@ import 'port_panel.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
+    this.showSettings = false,
+    this.sessionOnly = false,
     this.repository = const PortRepository(EmptyPortLocalStore()),
   });
 
   final PortRepository repository;
+  final bool showSettings;
+  final bool sessionOnly;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -42,8 +47,24 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => Scaffold(
     body: ReadingBody(
       title: AppLocalizations.of(context).appName,
-      actions: const [ThemeSelector(), SosButton()],
-      intro: const HarbourHeading(),
+      actions: [
+        if (widget.showSettings)
+          IconButton(
+            tooltip: AppLocalizations.of(context).settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.pushNamed(context, AppRouter.settingsPage),
+          ),
+        const ThemeSelector(),
+        const SosButton(),
+      ],
+      intro: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const HarbourHeading(),
+          if (widget.sessionOnly)
+            Text(AppLocalizations.of(context).sessionOnly),
+        ],
+      ),
       child: FutureBuilder<LocalReadResult<PortSummary>>(
         future: _port,
         builder: (context, snapshot) => PortPanel(

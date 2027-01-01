@@ -7,6 +7,14 @@ class ThemeController extends ChangeNotifier {
   final Future<void> Function(ThemeMode) save;
   bool saving = false;
 
+  Future<void> restore(Future<ThemeMode> Function() read) async {
+    final initial = mode;
+    final stored = await read();
+    if (saving || initial != mode || stored == mode) return;
+    mode = stored;
+    notifyListeners();
+  }
+
   Future<bool> select(ThemeMode next) async {
     if (saving) return false;
     if (next == mode) return true;
