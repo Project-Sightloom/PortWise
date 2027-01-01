@@ -140,4 +140,12 @@ Documentation only; no backend or account changes.
 
 - [x] Approved Android technology stack documented.
 - [ ] Verify versions, licences, compatibility and install/test dependencies.
-- [ ] Next: vet open-source coding tools and memory systems.
+- [ ] Vet individual tools and memory systems before installation.
+
+## Development resource inventory · main
+
+- [x] Reviewed existing plans, app manifest and provider rules. Recorded the 66 approved repository references and six supporting resources in [development resources](docs/development-resources.md). Linked the inventory from project.md.
+- [x] Checked Public APIs and both Android and Flutter Awesome Apps directories. Recorded provider constraints and offline interaction examples in research.md. The directory owner was unspecified, so both platforms were covered.
+- [x] Kept archived entries for historical context only. The Flutter app and native Android plan differ. No framework migration, dependency installation, live API test or paid service activation.
+- [x] Checked 66 unique repository rows, six supporting links and new relative targets. `git diff --cached --check` passed on a temporary GitHub-sourced docs snapshot. Read back inventory, research and project files on main. External links were not exhaustively retested.
+- [ ] Before implementation, reconcile the stack and vet the exact tools needed for the first feature. Add new resources when a gap is found.
