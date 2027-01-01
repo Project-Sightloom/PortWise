@@ -97,7 +97,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 
 ### Settings details
 
-[Settings](docs/features/settings.md), [data settings](docs/features/data-settings.md) and [privacy settings](docs/features/privacy-settings.md) own detailed requirements.
+[Settings](docs/features/settings.md), [data settings](docs/features/data-settings.md), [notifications and background tasks](docs/features/notifications.md) and [privacy settings](docs/features/privacy-settings.md) own detailed requirements.
 
 ### Help and support
 

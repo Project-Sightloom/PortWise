@@ -11,3 +11,7 @@ Show three direct, searchable rows under the Legal heading in the existing About
 3. **Open Source Licences** opens the bundled software and asset notices, searchable by package or asset name.
 
 Support both “licenses” and “licences” in Settings search. Each row opens its document in one tap for guests and signed-in users, including offline. Back returns to the same Settings position. Reading a document never changes consent or triggers a permission prompt. Follow the [legal content plan](../legal-release.md) for other notices.
+
+## Notifications
+
+Provide a searchable [Notifications](notifications.md) entry for trip reminders, alert preferences, history, lock-screen privacy and system notification status. Reuse the shared download preference.

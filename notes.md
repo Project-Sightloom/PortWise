@@ -193,4 +193,12 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [x] Checked existing coding instructions, authentication, roles and community limits. Recorded the approved requirements in docs/security.md and linked them from project.md.
 - [x] Clarified separate file ownership in docs/architecture.md for Home, AR and security. Keep shared logic centralized and follow AGENTS.md.
 - [x] Checked document links and diff formatting. No implementation, Flutter commands or live backend changes.
-- [ ] Define owner recovery and verify permissions, abuse controls and offline SOS when development is authorized. Next planning topic is notifications and background tasks.
+- [ ] Define owner recovery and verify permissions, abuse controls and offline SOS when development is authorized. Notifications planning is recorded below.
+
+## Notifications and development skills approved · main from 92ad4a0
+
+- [x] Recorded offline trip reminders, notification controls and battery-aware background tasks in docs/features/notifications.md. Linked Settings and project.md. Reuse the planner departure time.
+- [x] Added resources 90–92 and the Skills Directory review caveat in docs/development-resources.md. Checked IDs, document links, example times and diff formatting.
+- [ ] Test delivery, permissions, deduplication and restart behavior on devices when development is authorized. Next plan offline downloads and conflict handling.
+
+Planning only. No app changes, services, installs or deployments.

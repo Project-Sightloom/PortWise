@@ -1,6 +1,6 @@
 # PortWise development resources
 
-The inventory contains 89 repository references (1–89), four AR package references (AR1–AR4) and six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
+The inventory contains 92 repository references (1–92), four AR package references (AR1–AR4) and six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
 
 ## How to use the list
 
@@ -172,6 +172,16 @@ Ten candidates for the [AR Camera plan](features/ar-camera.md). Review the minim
 | AR4 | [arkit_plugin](https://pub.dev/packages/arkit_plugin) | Optional iOS spatial tracking |
 
 Check [AR Optional setup](https://developers.google.com/ar/develop/java/enable-arcore), [ARKit availability](https://developer.apple.com/documentation/arkit/verifying-device-support-and-user-permission), [OCR script coverage](https://developers.google.com/ml-kit/vision/text-recognition/v2/languages) and [translation model management](https://developers.google.com/ml-kit/language/translation/android). Verify actual camera stream formats, rotation and recognition latency across target devices. Check SDK and model terms independently of the Flutter wrapper licence.
+
+## Additional development skills
+
+Use [Skills Directory](https://www.skillsdirectory.com/) for discovery. Check upstream source, bundled scripts, licence and permissions independently of the [directory grade](https://www.skillsdirectory.com/security/methodology). Keep Impeccable under its existing ID 9.
+
+| ID | Source | Intended use |
+| --- | --- | --- |
+| 90 | [thienqo/flutter-skills](https://github.com/thienqo/flutter-skills) | Adaptive design, animation, navigation, accessibility, localization, performance and review. |
+| 91 | [makifbaysal/tasktrooper](https://github.com/makifbaysal/tasktrooper) | Evaluate the Flutter testing checklist for widget, screenshot, text scale and theme coverage. No agent platform installation required for review. |
+| 92 | [supabase/agent-skills](https://github.com/supabase/agent-skills) | Review PostgreSQL schema design, indexes, query efficiency, row-level security and tests. |
 
 ## Supporting resources
 
