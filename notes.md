@@ -186,4 +186,11 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [x] Reviewed Explore, Maps, trip flow, translation, offline and privacy plans. Added docs/features/ar-camera.md and linked the existing plans. First release targets basic overlays and offline translation. Advanced tracking depends on support and validation.
 - [x] Added ten candidates to docs/development-resources.md as six GitHub repositories and four pub.dev packages. No dependencies installed or cloud processing enabled.
 - [x] Checked relative links, candidate IDs, document formatting and scope. No application code or Flutter commands in this update.
-- [ ] Before adoption review exact SDK versions, licensing, model support, privacy and device compatibility. Test the AR acceptance cases on physical hardware when development is authorized. Backend access planning remains open.
+- [ ] Before adoption review exact SDK versions, licensing, model support, privacy and device compatibility. Test the AR acceptance cases on physical hardware when development is authorized. Backend access planning is recorded below.
+
+## Security and modular files approved · main from 7b1eac4
+
+- [x] Checked existing coding instructions, authentication, roles and community limits. Recorded the approved requirements in docs/security.md and linked them from project.md.
+- [x] Clarified separate file ownership in docs/architecture.md for Home, AR and security. Keep shared logic centralized and follow AGENTS.md.
+- [x] Checked document links and diff formatting. No implementation, Flutter commands or live backend changes.
+- [ ] Define owner recovery and verify permissions, abuse controls and offline SOS when development is authorized. Next planning topic is notifications and background tasks.

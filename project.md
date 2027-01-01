@@ -133,4 +133,6 @@ Use the [approved resource inventory](docs/development-resources.md) for feature
 
 ### Legal and security review
 
+[Approved backend security and abuse prevention](docs/security.md) covers permissions, MFA, session management, moderation and uninterrupted SOS access. Follow the [one responsibility per file rule](docs/architecture.md#one-responsibility-per-file) across features.
+
 See [legal documents and in-app disclosures](docs/legal-release.md) for placement, developer contact and release checks. Use [security resources 67–77](docs/development-resources.md#security-for-ai-assisted-development) for AI-assisted code review, mobile, database and supply-chain checks.
