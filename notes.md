@@ -546,21 +546,21 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - [ ] Risk: video is 2796 px tall; some low-end phones may not decode it. A 1080 x 2340 export is safer.
 - [ ] Owner: record which tool made the video and confirm its terms allow app use.
 
-## Help button - 1 January 2027 (analyze only; not built, not tested)
+## Help button - 1 January 2027 (analyze only; not built, not tested; pushed as 1881450)
 
 - [x] Help icon on Home opens `features/help/`: searchable offline articles in en/hi/ar, developer contact, SOS.
 - [ ] Later (needs backend): bug reports, suggestions, support history, service status, tutorials (`docs/features/help.md`).
 - [x] Correction: the dock already avoids fold hinges, because `app/app_viewport.dart` keeps the whole app in one pane. Not checked on a foldable.
 - `flutter analyze`: only one older info notice.
 
-## Phase 7 Explore, first part - 1 January 2027 (analyze only; not built, not tested, not committed)
+## Phase 7 Explore, first part - 1 January 2027 (analyze only; not built, not tested; committed and pushed as 1881450)
 
 - [x] Previous work committed locally as 68ff8e9 (not pushed). AGENTS.md, app/.metadata, app/windows and editor folders left out.
 - [x] Explore: search, categories, free-only filter, place details, My Trip picks kept across tabs (not across restarts). Sample places are invented, labelled, debug builds only.
 - [ ] Map view: needs owner choice of map provider. Radius, price steps, sort, AR, photos, hours and reviews not built.
 - [ ] No tests written for Explore (owner: no testing for now).
 
-## Phase 7 map - 1 January 2027 (analyze only; not built, not tested)
+## Phase 7 map - 1 January 2027 (analyze only; not built, not tested; pushed as 1881450)
 
 - [x] Map screen from Explore (OpenStreetMap), sample pins at made-up positions, pin summary, add to trip, details. Privacy text added in en/hi/ar.
 - [ ] Unverified on any device. Legal review: privacy text changed but notice version not raised, so existing users are not asked again.
