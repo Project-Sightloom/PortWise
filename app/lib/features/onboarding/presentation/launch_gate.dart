@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../account/account_controller.dart';
 import '../../home/presentation/home_screen.dart';
+import '../../shell/presentation/main_shell.dart';
 import '../onboarding_controller.dart';
 import 'permission_education.dart';
 import 'privacy_review.dart';
@@ -30,7 +31,7 @@ class _LaunchGateState extends State<LaunchGate> {
     super.initState();
     // Only a safety bound for a stalled decoder. Normal launch follows the
     // scene's completion callback, or an explicit tap to skip.
-    _watchdog = Timer(const Duration(seconds: 6), _finishArrival);
+    _watchdog = Timer(const Duration(seconds: 8), _finishArrival);
   }
 
   void _finishArrival() {
@@ -56,10 +57,12 @@ class _LaunchGateState extends State<LaunchGate> {
         LaunchStep.review => PrivacyReview(flow: flow),
         LaunchStep.permissions => PermissionEducation(flow: flow),
         LaunchStep.welcome => WelcomeScreen(flow: flow),
-        LaunchStep.home => HomeScreen(
-          showSettings: true,
-          account: widget.account,
-          sessionOnly: flow.sessionOnly,
+        LaunchStep.home => MainShell(
+          home: HomeScreen(
+            showSettings: true,
+            account: widget.account,
+            sessionOnly: flow.sessionOnly,
+          ),
         ),
       };
       final opening = step == LaunchStep.review || step == LaunchStep.home;

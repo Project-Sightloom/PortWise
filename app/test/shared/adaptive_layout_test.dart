@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navyrix/app/app.dart';
 import 'package:navyrix/core/theme/theme_controller.dart';
+import 'package:navyrix/features/home/presentation/harbour_heading.dart';
+import 'package:navyrix/features/home/presentation/port_panel.dart';
 
 void main() {
   testWidgets('Resize with large text, a cutout and reduced motion', (
@@ -49,6 +51,88 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('Home uses two columns only from medium width', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (width, columns) in const [
+      (599.0, false),
+      (600.0, true),
+      (1280.0, true),
+    ]) {
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pumpWidget(const PortWiseApp());
+      await tester.pumpAndSettle();
+      final intro = tester.getRect(find.byType(HarbourHeading));
+      final panel = tester.getRect(find.byType(PortPanel));
+      expect(panel.left >= intro.right, columns, reason: 'width $width');
+      expect(panel.top >= intro.bottom, !columns, reason: 'width $width');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('Half-folded Flip keeps Home above the hinge', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(
+          size: Size(400, 800),
+          displayFeatures: [
+            DisplayFeature(
+              bounds: Rect.fromLTWH(0, 390, 400, 20),
+              type: DisplayFeatureType.hinge,
+              state: DisplayFeatureState.postureHalfOpened,
+            ),
+          ],
+        ),
+        child: PortWiseApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('SOS')).bottom, lessThanOrEqualTo(390));
+    final retry = find.descendant(
+      of: find.byType(PortPanel),
+      matching: find.byType(FilledButton),
+    );
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(retry).bottom, lessThanOrEqualTo(390));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Arabic Ocean Night with large text keeps Home usable', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(
+          size: Size(320, 640),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: PortWiseApp(themeMode: ThemeMode.dark),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(PortPanel));
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    final retry = find.descendant(
+      of: find.byType(PortPanel),
+      matching: find.byType(FilledButton),
+    );
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+    expect(tester.getRect(find.text('SOS')).top, greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Keyboard opens SOS without a pointer', (tester) async {

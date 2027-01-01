@@ -1,0 +1,57 @@
+# Development tools
+
+Verified 1 January 2027. Development aids only; none ships in the app.
+
+## Project skills (`.claude/skills/`)
+
+Plain instruction files (third-party ones copied from the pinned commit); no plugins, hooks or scripts. Third-party folders include their licence. To remove one, delete its folder. To update, review the upstream change first.
+
+| Skills | Source @ commit | Licence | Covers |
+| --- | --- | --- | --- |
+| flutter-apply-architecture-best-practices, flutter-build-responsive-layout, flutter-fix-layout-issues, flutter-add-widget-test, flutter-add-integration-test | [flutter/skills](https://github.com/flutter/skills) @ 4525385 | BSD-3-Clause | Architecture, responsive UI, tests |
+| dart-run-static-analysis | [dart-lang/skills](https://github.com/dart-lang/skills) @ f8b0bb9 | BSD-3-Clause | Analysis |
+| ponytail, ponytail-review, ponytail-audit | [Ponytail](https://github.com/DietrichGebert/ponytail) @ c018488 | MIT | Smallest change, review, audit |
+| flutter-dart-code-review, accessibility | [ECC](https://github.com/affaan-m/ECC) @ d2ea884 | MIT | Review, performance, accessibility |
+| systematic-debugging, test-driven-development | [Superpowers](https://github.com/obra/superpowers) @ 522986d | MIT | Debugging, TDD |
+| android-security-check | This project, based on [OWASP MASVS](https://mas.owasp.org/MASVS/) categories | Project | Android security checklist |
+| money-accuracy | This project | Project | Exact amounts, rates and splits |
+| portwise-ui | This project | Project | Design system and screen states |
+
+Project rules in `AGENTS.md` override any skill. In particular: no second state-management library, no new package just because a skill suggests it, and review `git diff` after `dart fix --apply`.
+
+Known limits: some Flutter skills mention Dart/Flutter MCP tools that are not configured, so use the CLI. Only `.md` files were copied, so references to upstream scripts or sibling skills may not resolve. Skills were reviewed by metadata, pattern and hidden-character checks; only parts of the longer ones were read.
+
+## Skipped
+
+- Ponytail and ECC plugin installers, hooks, agents and memory: redundant and could conflict with RTK.
+- ECC `tdd-workflow`: centred on JavaScript tooling. `dart-flutter-patterns`: pushes extra packages. `android-clean-architecture`: Kotlin.
+- ECC security and planning workflows: built-in `/security-review` and planner cover them.
+- Community MASVS skill packs: small, unreviewed projects.
+
+## Command-line tools
+
+| Tool | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| Gitleaks | 8.30.1 | MIT | Secret scan: `gitleaks git --staged --redact` |
+| OSV-Scanner | 2.8.1 | Apache-2.0 | Dependency advisories |
+| RTK | 0.44.2 | Not checked | Shortens Bash output through a user hook |
+
+Connected MCP servers: Context7 (library docs; free limits apply). claude-mem is disabled by owner decision.
+
+## Evaluated sources (moved from AGENTS.md)
+
+Background only; where it differs from the sections above, the sections above are current.
+
+| Source | Use and limits |
+| --- | --- |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) · MIT | Question unnecessary code. Review changes and audit related paths for hidden duplication, failure modes and missing tests. |
+| [ECC](https://github.com/affaan-m/ECC) · MIT | Select planner, TDD guide, code reviewer and security reviewer as needed. Review hooks and scanner scope before enabling. |
+| [Superpowers](https://github.com/obra/superpowers) · MIT | Choose a focused debugging or verification skill when needed. Avoid overlapping workflows. |
+| [Context7](https://github.com/upstash/context7) · MIT repository | Retrieve targeted library documentation and confirm it upstream. Never send private code in queries. Check service limits. |
+| [Context Mode](https://github.com/mksglu/context-mode) | Reference for controlling large outputs. Restricted licence. Exclude from default installation. |
+| [claude-mem](https://github.com/thedotmack/claude-mem) · Apache-2.0 repository | Optional local session recall. Check editor support, capture scope, deletion and model costs before recording anything. |
+| [Hindsight](https://github.com/hindsightai/hindsight) · MIT repository | Optional shared recall. Prefer isolated local storage and a local model such as Ollama. Hosted inference may require a provider key and incur charges. |
+
+## App dependency added 1 January 2027
+
+- video_player 2.14.1 (pub.dev, Flutter team, BSD-3-Clause): plays the bundled splash video. Free, no account, no network use for bundled files. Brings video_player_android 2.13.1, video_player_web 2.4.0, video_player_avfoundation 2.12.6. Remove with `flutter pub remove video_player`.

@@ -91,6 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const DeveloperContact(),
             gap,
             Text(l.legal, style: text.titleMedium),
+            const SizedBox(height: AppSpacing.section),
             TextField(
               decoration: InputDecoration(
                 labelText: l.search,

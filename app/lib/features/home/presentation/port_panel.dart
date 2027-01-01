@@ -10,10 +10,18 @@ import '../../../shared/widgets/status_panel.dart';
 import '../domain/port_summary.dart';
 
 class PortPanel extends StatelessWidget {
-  const PortPanel({super.key, required this.result, required this.onRetry});
+  const PortPanel({
+    super.key,
+    required this.result,
+    required this.onRetry,
+    this.onSample,
+  });
 
   final LocalReadResult<PortSummary>? result;
   final VoidCallback onRetry;
+
+  /// Offered only while no port is loaded. Null in release builds.
+  final VoidCallback? onSample;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +40,14 @@ class PortPanel extends StatelessWidget {
         title: labels.reading,
       );
     }
+    if (data is LocalData<PortSummary> && data.value.sample) {
+      return StatusPanel(
+        liveRegion: true,
+        icon: const Icon(Icons.science_outlined),
+        title: data.value.name,
+        message: labels.sampleNotice,
+      );
+    }
     if (data is LocalData<PortSummary>) {
       final utc = DateFormat(
         'yyyy-MM-dd HH:mm:ss',
@@ -39,7 +55,10 @@ class PortPanel extends StatelessWidget {
       ).format(data.verifiedAt.toUtc());
       return StatusPanel(
         liveRegion: true,
-        icon: Icon(Icons.check_circle_outline, color: theme.colorScheme.tertiary),
+        icon: Icon(
+          Icons.check_circle_outline,
+          color: theme.colorScheme.tertiary,
+        ),
         title: data.value.name,
         details: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,9 +82,19 @@ class PortPanel extends StatelessWidget {
       icon: Icon(failed ? Icons.error_outline : Icons.folder_open_outlined),
       title: failed ? labels.readFailed : labels.unavailable,
       message: failed ? labels.retryHint : labels.emptyPort,
-      action: FilledButton(
-        onPressed: onRetry,
-        child: Text(labels.retry, textAlign: TextAlign.center),
+      action: Wrap(
+        spacing: AppSpacing.small,
+        children: [
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(labels.retry, textAlign: TextAlign.center),
+          ),
+          if (!failed && onSample != null)
+            TextButton(
+              onPressed: onSample,
+              child: Text(labels.samplePort, textAlign: TextAlign.center),
+            ),
+        ],
       ),
     );
   }

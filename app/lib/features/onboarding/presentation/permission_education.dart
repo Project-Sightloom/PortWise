@@ -21,7 +21,7 @@ class PermissionEducation extends StatelessWidget {
         intro: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.optionalAccess, style: Theme.of(context).textTheme.titleMedium),
+            Text(l.optionalAccess, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: AppSpacing.section),
             FilledButton(onPressed: flow.welcome, child: Text(l.nextStep)),
           ],

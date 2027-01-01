@@ -312,3 +312,243 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - [x] Added widget regression cases for a decoded 852-pixel-wide frame with fast preference restoration, both first launch and returning guest, reduced motion, early SOS and skip before restoration.
 - [x] LaunchGate now waits for both local state and the single decoded scene, with tap to skip, immediate error fallback and a 6-second stall bound. Removed first-frame coupling in main and the onboarding controller. Settings replay remains independent and the wide privacy layout uses a still.
 - [x] Reviewed startup references and bundled asset registration. No Android resource, account or permission changes. No cloud execution, Flutter tests, build or CI run per owner instruction. Cold launch on the owner phone remains unverified.
+
+## Initial environment audit — 1 January 2027 (base 765de33)
+
+Goal: audit the setup only. No application code, dependency, tool, setting or remote change.
+
+### Checklist
+- [x] Global and project instructions loaded. Auto memory enabled in user settings.
+- [x] Project, architecture, docs, Git state and remote inspected.
+- [x] Skills, plugins, agents, hooks, MCP servers and Android tools inventoried.
+- [x] Analyzer, tests, format check and dependency advisory scan run.
+- [x] Added root CLAUDE.md (imports AGENTS.md) and this entry.
+- [ ] Owner decisions listed under Next.
+
+### Verified results (Windows)
+- Flutter 3.50.4 stable, Dart 3.14.4, JDK 17, Android SDK (platforms up to 37.2, build-tools up to 38.0.0-rc2, NDK, emulator with one AVD). `flutter doctor`: Android and web OK; only Visual Studio missing (needed for Windows desktop, which is not a target).
+- One physical Android 17 phone visible over wireless debugging. Nothing installed or launched on it.
+- `flutter analyze --no-pub`: 2 info notices (`account_controller.dart:12` initializing formal, `arrival_scene.dart:1` unnecessary import). No errors or warnings.
+- `flutter test --no-pub`: 33 passed, 1 FAILED.
+- `dart format` check: 39 of 70 files would change (nothing written).
+- OSV-Scanner 2.8.1 on the current local `app/pubspec.lock`: 94 packages, no known issues. Dart lockfile only; Gradle/Android dependencies not rescanned.
+- Pattern search of tracked files for common key formats: no matches (limited check, not a full secret scan).
+- Not run: APK build, web build, device or emulator test, SQL tests.
+
+### Open bug
+- `test/features/home/presentation/home_screen_test.dart` fails with `LocaleDataException` from `port_panel.dart:36` (`DateFormat`). The test supplies only `AppLocalizations.delegate`, while the app supplies `AppLocalizations.localizationsDelegates`. Likely a test setup defect (inference, not yet proven by a fix or device check).
+
+### Architecture as found
+- Feature-first Flutter app: `app/` (root, router), `core/`, `features/{account,emergency,home,legal,onboarding,settings}`, `shared/widgets`; English, Hindi, Arabic.
+- State uses Flutter controllers; no third-party state library. `shared_preferences` 2.5.6 and `supabase_flutter` 2.18.6.
+- Main manifest requests INTERNET; backup and cleartext traffic disabled. Release build still signs with the debug key.
+- Home port data is an empty local store. Phases 5–12 not started. No live backend.
+
+### Git and GitHub
+- `main` level with `origin/main` (github.com/Project-Sightloom/PortWise). Repository is publicly readable (anonymous access succeeded).
+- `gh` not logged in and Git Credential Manager listed no GitHub account, so push access is unverified.
+- Pre-existing uncommitted changes, left untouched: `app/pubspec.lock` (resolved new packages), `app/.metadata` and `app/analysis_options.yaml` (Windows platform added), untracked `.idea/` and `app/windows/`.
+- No root `.gitignore`, no CI workflows, no project Git hooks.
+
+### Tool registry (user level, not part of the repo)
+- Plugin claude-mem 18.4.0, enabled, installed 1 January 2027. Hooks on session start, prompts, every tool use and stop; provider `claude` (model haiku), so it uses model quota. Onboarding still pending. Cloud Sync is paid ($12/month after trial): not activated. This conflicts with the earlier "keep memory hooks disabled" decision; owner to decide.
+- Hook `rtk hook claude` (rtk 0.44.2) on Bash commands.
+- MCP: claude-mem search and `rea` (reverse engineering, run through npx) connected; `context7` needs authentication.
+- Many Google Cloud, Vercel and other skills and about 270 agent files; most are unrelated to PortWise. Useful ones: android-cli, adaptive, edge-to-edge, r8-analyzer, code-review, security-review.
+- Settings worth reviewing: `skipDangerousModePermissionPrompt` and `skipAutoPermissionPrompt` are on; allow list includes `Bash(./scripts/install.sh *)`.
+- Not installed: Ponytail, ECC plugin, AgentShield, Hindsight.
+
+### Tooling gaps and free-first plan (nothing installed)
+1. Gitleaks (MIT, local): secret scan before commits. Recommended.
+2. `adb`, `emulator`, `sdkmanager` are not on PATH (present inside the Android SDK). Optional PATH addition; Flutter already finds them.
+3. Context7 sign-in (free tier, limits apply) for current library docs.
+4. Supabase CLI plus Docker, only when Phase 4/5 SQL tests are due. Check disk/RAM and licences first; Docker Desktop has its own licence terms.
+5. GitHub sign-in (`gh auth login`) before any push.
+6. Skip Ponytail, ECC, AgentShield and Hindsight for now; AGENTS.md already covers their workflows.
+
+### Next
+1. Owner: keep or disable claude-mem; keep the repository public or make it private.
+2. Fix the failing Home test, then formatting (separate commits).
+3. Review and commit or discard the lockfile and Windows-platform changes.
+4. Update stale "planning stage" wording in project.md, docs/architecture.md and the Supabase line in AGENTS.md.
+
+## claude-mem disabled for Claude Code — 1 January 2027
+
+- [x] Owner asked to turn it off. Ran `claude plugin disable claude-mem@thedotmack --scope user` and stopped its background worker. Recorded data was not deleted. Supersedes the "enabled" entry in the audit above.
+- To turn it back on: `claude plugin enable claude-mem@thedotmack`.
+- [x] The audit missed that Codex also had claude-mem. Owner asked to turn it off there too: disabled the remaining plugin entry and removed its 9 hooks from Codex user settings; the RTK hook stays. Backups sit beside both files with the suffix .before-claude-mem-off.bak. Restart Codex; not tested inside Codex.
+
+## Environment setup follow-up — 1 January 2027
+
+Supersedes the audit lines on GitHub sign-in and Context7.
+
+- [x] Auto memory enabled; index and one memory file present.
+- [x] claude-mem: disabled in Claude Code and Codex, no worker or port listener, no files written after it was stopped. One claude-mem MCP process from an earlier session was still running, so the desktop app has not been fully restarted.
+- [x] RTK 0.44.2: hook rewrites `git status` to `rtk git status` for Bash commands (PowerShell is not covered). `rtk gain`: 53 commands, 2.2K tokens saved (14.6%), machine-wide.
+- [x] GitHub CLI signed in (ADMIN on the repository). Repository is PUBLIC. Git itself uses Credential Manager with no stored GitHub account; a push was not tested.
+- [x] Ponytail, ECC, AgentShield: not installed. Not needed; AGENTS.md covers their workflows.
+- [x] MCP: context7 and `rea` connected. `rea` runs through npx and is unrelated to app development.
+- [x] Secret pattern scan (repository files including untracked, 115 commits of history, main Claude/Codex/claude-mem/git/npm configs): no matches. Pattern check only; credential stores were not opened.
+- Unreviewed global npm agent tools exist (including omniroute and n8n); not used by PortWise.
+
+### Still open
+- [ ] Owner: fully quit and reopen the Claude desktop app.
+- [ ] Owner: keep the repository public or make it private.
+- [ ] Optional installs, awaiting approval: `winget install --id Gitleaks.Gitleaks -e` (8.30.1, MIT, recommended). Supabase CLI only when SQL tests are due. `gh auth setup-git` so Git reuses the CLI sign-in.
+
+## Gitleaks installed — 1 January 2027
+
+- [x] Owner approved. Installed Gitleaks 8.30.1 (MIT, https://github.com/gitleaks/gitleaks) with winget; installer hash verified. Remove with `winget uninstall --id Gitleaks.Gitleaks`.
+- [x] `gitleaks git . --redact`: 115 commits, no leaks.
+- [x] `gitleaks dir . --redact`: 82 findings, all in git-ignored build and browser-cache folders (`app/.dart_tool`, `app/build`). Likely library and browser data (not inspected). None can be committed without forcing.
+- Before a commit, after staging named files: `gitleaks git --staged --redact`. No automatic hook added.
+
+## Setup summary — 1 January 2027 (current state)
+
+- Gitleaks 8.30.1: history (115 commits) clean; folder scan 82 findings, all in git-ignored files.
+- Git sign-in: ran `gh auth setup-git` (user Git config; backup `.gitconfig.before-gh-setup.bak` if a file existed). Read access and `git push --dry-run` succeeded; nothing pushed. Repository is PUBLIC.
+- Ponytail and ECC: not installed. Covered by AGENTS.md plus `/code-review`, `/simplify`, `/security-review` and the planner agent. Gaps: no Flutter-specific or TDD/debugging skill, no CI. None blocks setup.
+- MCP: context7 and rea connected in Claude Code; also configured in Codex (not tested there). claude-mem disabled.
+- RTK: Claude hook rewrite verified; Codex hook present, untested. Savings 2.3K tokens (14.7%) machine-wide, 2.1K (21.2%) in this project; RTK's own estimate.
+- Open: owner decision on repository visibility.
+
+## Skills and productivity setup — 1 January 2027
+
+- [x] Installed 14 project skills (13 third-party pinned copies, 1 project checklist); no hooks. Details and reasons for skips: [docs/TOOLS.md](docs/TOOLS.md). RTK hook rewrite rechecked.
+- [x] Gitleaks findings: 82, all in git-ignored files. 54 are one Google-style key in the Chrome test profile's request log (appears to be Chrome's own; not in tracked source). 15 are "private key" header text inside compiled library code with no key body. 13 are browser-internal values in the test profile (judged from context). No project credential identified. Nothing deleted.
+- [x] Drafted shorter instructions in `.claude/proposals/shorter-instructions.md` (local only). Not applied.
+- [ ] Owner: approve or reject the proposal; decide repository visibility; decide whether to commit `.claude/skills/`, `docs/TOOLS.md`, `CLAUDE.md` and these notes.
+
+## Skill gap review — 1 January 2027
+
+- Nothing installed. Recommended two custom project skills (awaiting approval): `money-accuracy` and `portwise-ui`. No official Flutter money or performance skill found; `zakariaf/flutter-skills` money skill (MIT, 88 stars) is a useful reference only. `edge-to-edge` and `adaptive` target Jetpack Compose, not Flutter. No chart requirement found in the docs checked.
+- [x] Owner approved: created `money-accuracy` and `portwise-ui` in `.claude/skills/`. Checked names, descriptions and referenced paths; not yet tried on a real task. Supersedes "awaiting approval" above.
+
+## Shorter instructions applied — 1 January 2027
+
+- [x] Backups (outside the repo) in the user's `.claude/backups/instructions-2027-01-01/`: global CLAUDE.md, context7 rule, AGENTS.md, TOOLS.md.
+- [x] Global CLAUDE.md 17,063 → 6,399 characters; context7 rule (1,750) moved into the backup folder; AGENTS.md 9,442 → 7,785 (tool table moved to docs/TOOLS.md). Total 28,255 → 14,184, about 3,500 tokens per session (estimate at 4 characters per token). Supersedes the proposal file.
+- [x] Fresh CLI session startup listed all 16 project skills, a memory path, context7 and rea connected, no claude-mem. RTK hook rewrite works.
+- [ ] Not verified: a fresh session answering from the new instructions (standalone CLI sign-in expired). Check in a new app session.
+- [ ] Open: repository visibility; commit or not; restart the desktop app.
+
+## Final environment audit — 1 January 2027 (verified inventory)
+
+Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name list (local, not committed): `.claude/audit/inventory.md`.
+
+| Item | Status | Verdict |
+| --- | --- | --- |
+| 16 PortWise skills | Discoverable; not yet used on a task | keep |
+| flutter-add-integration-test | Partial: no `integration_test` dev dependency, no Dart MCP | keep |
+| flutter-fix-layout-issues, dart-run-static-analysis | Mention Dart MCP (not configured); CLI works | keep |
+| systematic-debugging | Two upstream helper scripts deliberately not copied | keep |
+| 133 global, 15 synced skills; 270 agents | Installed, mostly untested and unrelated | optional; review later |
+| find-skills, skill-creator | Used this session | keep |
+| agent-browser | Skill present, CLI not installed (partial) | optional |
+| rea 'list_adb_devices' | Failed: adb not on PATH (set `REA_ADB_PATH`) | optional |
+| context7 MCP | Live query succeeded | keep |
+| claude-mem 18.4.0 | Disabled; data kept (6.6 MB); old search process still running | restart app |
+| Codex native memory | Enabled in Codex config | owner decide |
+| Hindsight, Ponytail/ECC plugins, Dart MCP, GitHub/Supabase MCP, CI | Not installed | Dart MCP recommended |
+| mobile-agent-testers (pierridotite, MIT, 99c4ecb) | Not installed. CI emulators only, no physical phones; needs model credentials as GitHub secrets | optional, later |
+| agentmemory (rohitg00, Apache-2.0, ece58c7, npm 0.9.41) | Not installed | do not add now |
+
+- Shorter instructions were already applied earlier today (this audit changed nothing). Rules no longer stated explicitly: prefer CLI over an equivalent MCP server; visual regression testing; GitHub Actions/CI; release signing; backup and recovery; battery profiling. Owner decide whether to restore.
+- Skill gaps: `money-accuracy` has no independent-verification step and no return-to-ship time calculations; `portwise-ui` has no chart guidance (no chart requirement found).
+- RTK 0.44.2 measured on three commands (raw→filtered characters): git status 575→180, git diff 4627→4217, git log -5 1077→588.
+- This log is about 43 KB; summarise older entries at some point (do not delete).
+- [x] Owner approved: restored the six dropped rules to the global instructions (previous copy in the same backup folder). Supersedes the "no longer stated" line above.
+
+## Runtime verification and Home test fix — 1 January 2027
+
+- [x] **Restart requirement completed.** A new session loaded the global CLAUDE.md, project CLAUDE.md and AGENTS.md (InstructionsLoaded probe, temporary settings only); auto memory on; 16/16 skills listed; RTK hook rewrites; claude-mem plugin not registered, no port listener, no data written since 20:06. Supersedes earlier restart items.
+- Note: one claude-mem search (not hook) process remains under a session started at 19:58, before the plugin was disabled; it ends with that session.
+- [x] Fixed the Home screen test: it supplied only `AppLocalizations.delegate`, so date formatting was uninitialised. It now uses `AppLocalizations.localizationsDelegates`, as the app does. Closes the "Open bug" above.
+- `flutter test`: 34/34 passed. `flutter analyze`: the same 2 info notices. Format check of the edited file: clean. Not run: Chrome tests, APK build, device test. Nothing committed.
+
+## Test fix review and debug build — 1 January 2027
+
+- [x] Review: assertions unchanged; only the test setup changed, to the delegate list `app.dart` uses. The test and `DateFormat` arrived together in a89e8fd, so it was broken from the start, not outdated. A temporary en/hi/ar check of the success state passed 3/3 (file removed).
+- [x] `dart analyze`: 2 info notices. `flutter test`: 34/34. `flutter build apk --debug`: succeeded, about 210 MB at `app/build/app/outputs/flutter-apk/app-debug.apk`. Not installed or run on a device. No tracked files changed by the build.
+- Open: no permanent Hindi/Arabic success-state test; app still uses an empty port store, so that date path does not run in the app yet; formatting drift and debug-key release signing remain.
+
+## Toolchain finalisation — 1 January 2027
+
+- [x] Added permanent Hindi/Arabic port panel tests (closes the open item above). `flutter test`: 36/36. `flutter analyze`: 2 info notices.
+- [x] Integration testing: added dev dependency `integration_test` (Flutter 3.50.4 SDK, BSD-3-Clause; lockfile gained flutter_driver, fuchsia_remote_debug_protocol, process 5.0.6, sync_http 0.3.2, webdriver 3.2.0; no existing version changed). `app/integration_test/sos_launch_test.dart` passed 1/1 on a temporary read-only emulator, since stopped. Run: `flutter test integration_test -d <emulator-id>`. Always name the emulator so it does not use a phone.
+- [x] CI prepared, not pushed, never run on GitHub: `.github/workflows/ci.yml` (history secret scan with checksum-pinned Gitleaks 8.30.1, analyze, test, debug APK; read-only token; actions/checkout v7.0.1 and actions/setup-java v6.3.0, both MIT, pinned by commit; Flutter cloned from the official tag). No format gate until existing drift is fixed. No integration tests in CI.
+- Pushing it needs `gh auth refresh -s workflow` and Git using that sign-in. Commit `pubspec.yaml` and `pubspec.lock` together with it.
+- Ponytail (`ponytail`, `ponytail-review`, `ponytail-audit`) and ECC (`flutter-dart-code-review`, `accessibility`): no essential component missing; nothing added.
+- mobile-agent-testers 0.3.1: not installed. Flutter-compatible, but runs only on GitHub runners from a separate repo with model credentials as secrets, and each run uses paid or subscription model usage.
+- Agent memory (agentmemory): not activated; no demonstrated benefit over native memory plus this file, and it adds hooks and a server.
+- Open: the owner referred to "token-efficient build and testing rules provided above" for the global CLAUDE.md, but no such text was received. Global file unchanged.
+- Modular file rule already stated in AGENTS.md and the global CLAUDE.md; no automated check.
+- [x] Global CLAUDE.md: token-efficient build and testing rules merged into one section (the earlier appended section was found already in the file; the "text not received" item above is closed). Backup: global-CLAUDE.before-token-rules.md. No app code changed, no build.
+
+## Phase 2 component styles and layout tests — 1 January 2027
+
+- [x] Owner: repository stays public for the competition. Supersedes earlier "public or private" open items.
+- [x] Added `app/lib/core/theme/app_component_themes.dart` (inputs/dropdown fields, outlined buttons, dialogs, snack bars), wired in `app_theme.dart`. Input and button edges use the secondary text colour for 3:1 contrast; the approved border colour stays on cards and disabled edges.
+- Checkboxes keep Material defaults (approved primary colour already applies). Dropdown popup corners are not themeable globally and are unchanged.
+- [x] New tests: `test/core/theme/component_theme_test.dart`; Home columns at 599/600/1280, Flip horizontal hinge, Arabic + Ocean Night + large text in `test/shared/adaptive_layout_test.dart`.
+- Results: style tests failed before the code, passed after. Full suite 45/45 before two focus-border tests were added; style file then 8/8. Analyze: same 2 info notices. New files formatted; `app_theme.dart` was already unformatted at HEAD and was left so.
+- Full Home design (dock, pull cord, greeting, port clock) remains Phase 6.
+- [ ] Next: on-screen check of both themes, large text and edge-to-edge on a narrow and a wide emulator window (makes a debug build; ask first). Nothing committed.
+
+## Phase 2 on-screen check — 1 January 2027 (temporary read-only emulator, debug build)
+
+- [x] Seen: privacy, optional access, welcome (light); Home in light, dark, large text (2x), Arabic + large text, wide 1280dp window (light and dark); Settings, saved message, reset dialog. No clipping or overflow seen; SOS stayed visible.
+- [x] Found and fixed: dialog/snack bar styles lost line height (test added first). Full suite 49/49; analyze: same 2 info notices. Dialog rechecked; snack bar fix not re-seen on screen.
+- Minor, not fixed: "Legal" heading touches the search box in Settings; Optional access intro uses heading-sized text.
+- Not checked: Flip/Fold on a device or foldable emulator, three-button navigation, landscape phone, Hindi, screen reader, physical phone. Broad matrix stays in Phase 12.
+- [ ] Next: owner review of screenshots, then decide on commit and the two minor items. Nothing committed.
+
+## Phase 2 layout fixes — 1 January 2027
+
+- [x] Supersedes the two "Minor, not fixed" items above. Settings: added the 12dp section gap token between the "Legal" heading and search (the gap was missing; 0dp measured). Optional access: intro now uses body text (`bodyLarge`) instead of the section heading style. No new shared widget: existing tokens covered both.
+- [x] Regression tests first (both failed, then passed): `app/test/features/settings/presentation/layout_regression_test.dart`. Targeted run (new file, onboarding, shared) 17/17; analyze: same 2 info notices. Full suite and APK not rerun; last full run 49/49 before these fixes. The two fixes have not been seen on screen.
+- [ ] Device checks pending: the two fixes, snack bar line spacing, Hindi, landscape phone, three-button navigation, keyboard open, screen reader, owner's physical phone. Fold/Flip device matrix stays in Phase 12.
+- [ ] Next Phase 2 task: one closing emulator pass (the fixes, Hindi, landscape, three-button navigation, keyboard open) on a fresh debug APK, then hand that APK to the owner for a phone check and mark Phase 2 complete if it passes.
+- Repository stays public. Nothing committed or pushed.
+
+## Phase 3 status review — 1 January 2027
+
+- [x] Owner: defer the remaining Phase 2 checks and proceed. Phase 2 is not marked verified; the closing emulator and phone checks stay open, and the full suite has not run since the two layout fixes.
+- [x] Compared `docs/features/onboarding.md`, `docs/assets.md` and `docs/legal-release.md` with the code (source reading only). Phase 3 flow is already built: splash, icon, privacy and terms with summary, SOS bypass, permission education, welcome, guest preferences, reduced motion, replay. No missing Phase 3 build item found. No permissions are requested because no shipped feature needs one.
+- [ ] Phase 3 open: cold launch, returning launch, icon mask and reduced motion on a device; legal and translation review, age eligibility and retention before release.
+- Observed, unchanged: `docs/assets.md` says not to draw static artwork in code, but `harbour_heading.dart` paints the Home illustration. Owner to decide.
+- Next (owner choice): Phase 4 live test backend (needs an owner-created Supabase project), or Phase 6 Home and dock using labelled sample data.
+
+## Splash check — 1 January 2027 (emulator recording, existing debug APK, no code change)
+
+- Confirmed not edge to edge: navy borders on all four sides. Cause: `splash_screen.dart` wraps the art in `SafeArea`; `port_arrival.dart` uses `BoxFit.contain` at a fixed 852:1846 ratio.
+- Animation runs (about 1.8 s) but reads as a fade-in: camera zoom is 3 to 4 percent, the ship only scales and never travels, glints are faint. Real ship movement needs layered art (scene without ship plus ship cutout) or a rendered clip; one flat still cannot provide it.
+- Also seen: the large system splash icon jumps to a smaller logo before the art appears.
+- [ ] Next: fix full-screen layout; owner chooses the animation route.
+
+## Phase 6 Home, dock and pull cord - 1 January 2027 (not committed)
+
+- [x] Splash: layered-art preview made and rejected by owner. Owner is making a video; splash full-screen fix still open.
+- [x] Home: greeting from phone time, port-local clock, refresh of saved data (no online sync exists), logo header, SOS, theme, settings. Help page not built.
+- [x] Sample port "Kochi (sample)" only in debug builds, labelled as not real (`sample_port_local_store.dart`).
+- [x] Dock (`features/shell/`): five tabs, moving notch and circle; other tabs say not available yet. Back returns to Home.
+- [x] Pull cord (`shared/widgets/theme_cord.dart`): 48 px pull toggles light/dark; tap menu kept.
+- Tests: 65/65 passed; analyze shows the 2 older info notices. Debug APK built.
+- Emulator seen: Home light and dark, sample clock, cord pull, theme kept after restart, Explore tab, dock.
+- [ ] Open: dock jump and cord spring not seen in motion; phone, Hindi, Arabic, landscape, tablet, Fold/Flip on device. Dock does not yet avoid a vertical hinge. Dock labels stop growing at 1.3x text. "Good night" wording as a greeting: owner to confirm.
+
+## Video splash and ship's wheel - 1 January 2027 (not built, not tested, not committed)
+
+- Owner instruction: no build and no test until they say so.
+- [x] Splash plays the owner's 3 s video full screen (`arrival_video.dart`), first frame as the still; rotating ship's wheel below "by NAVYRIX" (`helm_spinner.dart`). System bars hidden during splash. Tap skip and SOS kept. Reduced motion or playback failure shows the still.
+- [x] Removed `arrival_scene.dart`, `vessel_clip.dart`, `water_glints.dart`. Added `video_player` 2.14.1.
+- [ ] Unverified: compile, analyze, tests, device playback, wheel position. Splash tests may need updating.
+- [ ] Risk: video is 2796 px tall; some low-end phones may not decode it. A 1080 x 2340 export is safer.
+- [ ] Owner: record which tool made the video and confirm its terms allow app use.
+
+## Help button - 1 January 2027 (analyze only; not built, not tested)
+
+- [x] Help icon on Home opens `features/help/`: searchable offline articles in en/hi/ar, developer contact, SOS.
+- [ ] Later (needs backend): bug reports, suggestions, support history, service status, tutorials (`docs/features/help.md`).
+- [x] Correction: the dock already avoids fold hinges, because `app/app_viewport.dart` keeps the whole app in one pane. Not checked on a foldable.
+- `flutter analyze`: only one older info notice.

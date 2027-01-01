@@ -1,18 +1,25 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/data/local_read_result.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../../../shared/widgets/theme_cord.dart';
 import '../../../shared/widgets/theme_selector.dart';
 import '../../account/account_controller.dart';
 import '../../account/presentation/account_entry.dart';
 import '../data/empty_port_local_store.dart';
 import '../data/port_repository.dart';
+import '../data/sample_port_local_store.dart';
 import '../domain/port_summary.dart';
 import 'harbour_heading.dart';
+import 'home_greeting.dart';
+import 'port_clock.dart';
 import 'port_panel.dart';
+import 'sync_status.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -21,65 +28,111 @@ class HomeScreen extends StatefulWidget {
     this.account,
     this.sessionOnly = false,
     this.repository = const PortRepository(EmptyPortLocalStore()),
+    this.clock = DateTime.now,
+    this.allowSample = kDebugMode,
   });
 
   final PortRepository repository;
   final bool showSettings;
   final AccountController? account;
   final bool sessionOnly;
+  final DateTime Function() clock;
+
+  /// Whether the labelled test port can be previewed. Off in release builds.
+  final bool allowSample;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late PortRepository _repository = widget.repository;
   late Future<LocalReadResult<PortSummary>> _port;
+  late DateTime _checkedAt;
 
   @override
   void initState() {
     super.initState();
-    _port = widget.repository.readSelectedPort();
+    _read();
   }
 
-  void _retry() {
-    setState(() {
-      _port = widget.repository.readSelectedPort();
-    });
+  void _read() {
+    _port = _repository.readSelectedPort();
+    _checkedAt = widget.clock();
   }
+
+  void _retry() => setState(_read);
+
+  void _showSample() => setState(() {
+    _repository = const PortRepository(SamplePortLocalStore());
+    _read();
+  });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: ReadingBody(
-      title: AppLocalizations.of(context).appName,
-      actions: [
-        if (widget.showSettings)
-          IconButton(
-            tooltip: AppLocalizations.of(context).settings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.pushNamed(context, AppRouter.settingsPage),
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return Scaffold(
+      body: ReadingBody(
+        title: labels.appName,
+        leading: ExcludeSemantics(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.small),
+            child: Image.asset('assets/branding/portwise.png', width: 32),
           ),
-        const ThemeSelector(),
-        const SosButton(),
-      ],
-      intro: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const HarbourHeading(),
-          if (widget.account case final account?)
-            AccountEntry(account: account, onlyIncomplete: true),
-          if (widget.sessionOnly)
-            Text(AppLocalizations.of(context).sessionOnly),
+        ),
+        actions: [
+          const SosButton(),
+          IconButton(
+            tooltip: labels.helpSupport,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => Navigator.pushNamed(context, AppRouter.help),
+          ),
+          const ThemeCord(child: ThemeSelector()),
+          if (widget.showSettings)
+            IconButton(
+              tooltip: labels.settings,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRouter.settingsPage),
+            ),
         ],
-      ),
-      child: FutureBuilder<LocalReadResult<PortSummary>>(
-        future: _port,
-        builder: (context, snapshot) => PortPanel(
-          result: snapshot.connectionState != ConnectionState.done
-              ? null
-              : snapshot.data ?? const LocalReadFailure<PortSummary>(),
-          onRetry: _retry,
+        intro: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HomeGreeting(clock: widget.clock),
+            SyncStatus(checkedAt: _checkedAt, onRefresh: _retry),
+            const HarbourHeading(),
+            if (widget.account case final account?)
+              AccountEntry(account: account, onlyIncomplete: true),
+            if (widget.sessionOnly) Text(labels.sessionOnly),
+          ],
+        ),
+        child: FutureBuilder<LocalReadResult<PortSummary>>(
+          future: _port,
+          builder: (context, snapshot) {
+            final result = snapshot.connectionState != ConnectionState.done
+                ? null
+                : snapshot.data ?? const LocalReadFailure<PortSummary>();
+            final offset = result is LocalData<PortSummary>
+                ? result.value.utcOffset
+                : null;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (offset != null) ...[
+                  PortClock(clock: widget.clock, utcOffset: offset),
+                  const SizedBox(height: AppSpacing.section),
+                ],
+                PortPanel(
+                  result: result,
+                  onRetry: _retry,
+                  onSample: widget.allowSample ? _showSample : null,
+                ),
+              ],
+            );
+          },
         ),
       ),
-    ),
-  );
+    );
+  }
 }

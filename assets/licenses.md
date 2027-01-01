@@ -20,4 +20,11 @@ Unmodified files from [Google Fonts](https://github.com/google/fonts/tree/d50d12
 
 ## Launch exports
 
-The Android launcher densities, adaptive foreground, web icons, favicon and in-app brand mark are size and mask exports of the approved icon above. The adaptive foreground uses the navy field as transparency and scales the mark into the central safe zone. The Flutter splash asset uses the identical Git blob as the approved Cinematic Port Arrival PNG. The app animates the view of the harbour separately from the anchored title and credit. Neither master is overwritten.
+The Android launcher densities, adaptive foreground, web icons, favicon and in-app brand mark are size and mask exports of the approved icon above. The adaptive foreground uses the navy field as transparency and scales the mark into the central safe zone. The Flutter splash still is the first frame of the splash video, resized to 852 × 1846. The app plays the video and draws the wheel below the credit. Neither PNG master is overwritten.
+
+## Splash video and wheel
+
+| File | Origin | SHA-256 |
+| --- | --- | --- |
+| [Splash video](splash/portwise-splash.mp4), 1290 × 2796, 3 s, no audio | Supplied by the project owner on 1 January 2027. The tool that made it and its usage terms are not yet recorded. | `a9eec63704fdea846d5f8b48cd02aad4f2795a002109391cf8e967f9afaaa6f6` |
+| `app/assets/splash/ship-wheel.png` | Drawn for PortWise by a local script; no third-party artwork. | n/a |

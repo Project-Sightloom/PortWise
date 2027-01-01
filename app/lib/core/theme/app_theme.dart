@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_component_themes.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
@@ -71,6 +72,13 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      inputDecorationTheme: AppComponentThemes.input(scheme),
+      outlinedButtonTheme: AppComponentThemes.outlinedButton(
+        scheme,
+        text.labelLarge,
+      ),
+      dialogTheme: AppComponentThemes.dialog(scheme, text),
+      snackBarTheme: AppComponentThemes.snackBar(scheme, text),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: target,

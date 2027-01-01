@@ -32,7 +32,7 @@ void main() {
     final store = _Store();
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: const [AppLocalizations.delegate],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         onGenerateRoute: AppRouter.generate,
         home: HomeScreen(repository: PortRepository(store)),
       ),
@@ -57,4 +57,34 @@ void main() {
     expect(find.text('2026-05-23 07:03:00 UTC'), findsOneWidget);
     expect(find.text('Retry local read'), findsNothing);
   });
+
+  for (final code in ['hi', 'ar']) {
+    testWidgets('Loaded port shows translated labels in $code', (tester) async {
+      final store = _Store();
+      final labels = lookupAppLocalizations(Locale(code));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(code),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomeScreen(repository: PortRepository(store)),
+        ),
+      );
+      store.first.complete(
+        LocalData(
+          const PortSummary(name: 'Test harbour'),
+          source: 'Test package',
+          verifiedAt: DateTime.utc(2026, 5, 23, 7, 3),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(labels.source), findsOneWidget);
+      expect(find.text(labels.verified), findsOneWidget);
+      expect(find.text('2026-05-23 07:03:00 UTC'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.byType(HomeScreen))),
+        code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+      );
+    });
+  }
 }

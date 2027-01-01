@@ -18,23 +18,24 @@ class SplashScreen extends StatelessWidget {
     value: SystemUiOverlayStyle.light,
     child: Scaffold(
       backgroundColor: AppColors.launchNavy,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (preview)
-              const Center(child: PortArrival())
-            else
-              Semantics(
-                button: true,
-                hint: AppLocalizations.of(context).nextStep,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onFinished,
-                  child: Center(child: PortArrival(onFinished: onFinished)),
-                ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (preview)
+            const PortArrival()
+          else
+            Semantics(
+              button: true,
+              hint: AppLocalizations.of(context).nextStep,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onFinished,
+                child: PortArrival(onFinished: onFinished),
               ),
-            Align(
+            ),
+          // The picture runs to every edge; only the controls stay inset.
+          SafeArea(
+            child: Align(
               alignment: AlignmentDirectional.topEnd,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.small),
@@ -47,8 +48,8 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

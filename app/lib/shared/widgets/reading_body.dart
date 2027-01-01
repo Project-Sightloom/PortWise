@@ -10,11 +10,15 @@ class ReadingBody extends StatelessWidget {
     required this.child,
     this.actions = const [],
     this.intro,
+    this.leading,
   });
 
   final String title;
   final Widget child;
   final Widget? intro;
+
+  /// A small mark before the title, such as the app logo.
+  final Widget? leading;
   final List<Widget> actions;
 
   @override
@@ -24,21 +28,33 @@ class ReadingBody extends StatelessWidget {
     final titleStyle = back
         ? theme.textTheme.titleLarge
         : theme.textTheme.headlineSmall;
-    final heading = Semantics(
+    final label = Semantics(
       header: true,
       child: Text(title, style: titleStyle),
     );
+    final heading = leading == null
+        ? label
+        : Row(
+            children: [
+              leading!,
+              const SizedBox(width: AppSpacing.small),
+              Flexible(child: label),
+            ],
+          );
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, bounds) {
           final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-          final separateTitle = bounds.maxWidth < 360 * scale;
+          // Four actions leave too little room for the title on most phones.
+          final roomNeeded = actions.length > 3 ? 440 : 360;
+          final separateTitle = bounds.maxWidth < roomNeeded * scale;
           final split =
               intro != null &&
               bounds.maxWidth >= AppSpacing.medium &&
               bounds.maxHeight >= 480 &&
               scale <= 1.3;
-          final actionWidth = bounds.maxWidth -
+          final actionWidth =
+              bounds.maxWidth -
               2 * AppSpacing.screen -
               (back ? AppSpacing.touchTarget : 0);
           final width = split && bounds.maxWidth >= AppSpacing.expanded

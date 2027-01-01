@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_scope.dart';
 import '../../l10n/app_localizations.dart';
+import 'choose_theme.dart';
 
 class ThemeSelector extends StatelessWidget {
   const ThemeSelector({super.key});
@@ -26,24 +26,7 @@ class ThemeSelector extends StatelessWidget {
       enabled: !controller.saving,
       initialValue: controller.mode,
       popUpAnimationStyle: reduced ? AnimationStyle.noAnimation : null,
-      onSelected: (mode) async {
-        if (mode == controller.mode) return;
-        final saved = await controller.select(mode);
-        if (!context.mounted) return;
-        if (!saved) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(labels.saveFailed)),
-          );
-        } else if (!reduced) {
-          try {
-            await HapticFeedback.selectionClick();
-          } on PlatformException {
-            // The choice was saved even if platform feedback is unavailable.
-          } on MissingPluginException {
-            // Haptics are optional on the web and unsupported platforms.
-          }
-        }
-      },
+      onSelected: (mode) => chooseTheme(context, controller, mode),
       itemBuilder: (context) => [
         for (final choice in choices.entries)
           PopupMenuItem(
