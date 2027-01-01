@@ -9,3 +9,7 @@ Full name required for registered profile completion; prefill from trusted sign-
 ## First-launch privacy and access proposal
 
 Splash -> privacy policy and terms acknowledgement -> permission education/setup -> welcome/login/guest -> registered profile -> Home. Show purpose of location, camera, microphone, contacts, calls, messages and notifications. Permissions optional; denial/skip preserves unrelated features; request runtime permissions in context, not blanket mandatory grants. Prefer system contact picker/manual entry, dialer and messaging composer without call log/SMS/contact-list access. No automatic calls/messages. Separate optional consent from terms; policy version and acknowledgement, accessible from Settings. Final legal text and current Android/Play requirements pending verification.
+
+## Native permission UI clarification
+
+Replace custom allow-access screen with Android-native system permission dialogs after privacy acknowledgement, including notifications on applicable Android versions. Respect denial and continue onboarding; request only justified permissions, defer contextual requests where needed. Use system contact picker, dialer and messaging composer rather than unnecessary sensitive permissions. Actual system appearance and availability vary by Android version. Verify current platform and Play requirements before implementation.
