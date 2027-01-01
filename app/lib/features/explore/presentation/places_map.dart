@@ -4,22 +4,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/map_tiles.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../domain/map_area.dart';
 import '../domain/place.dart';
 import '../domain/trip_selection.dart';
 import 'place_labels.dart';
 
-/// OpenStreetMap with one pin per place whose position is known.
+/// OpenStreetMap with one pin per place whose position is known. With the
+/// user's position, the map is held to the area around them.
 class PlacesMap extends StatelessWidget {
   const PlacesMap({
     super.key,
     required this.places,
     required this.trip,
     required this.onSelect,
+    this.user,
   });
 
   final List<Place> places;
   final TripSelection trip;
   final ValueChanged<Place> onSelect;
+  final LatLng? user;
+
+  /// Stops zooming out to a whole country or the world.
+  static const _areaMinZoom = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +36,23 @@ class PlacesMap extends StatelessWidget {
         if ((place.latitude, place.longitude) case (final lat?, final lng?))
           (place, LatLng(lat, lng)),
     ];
+    final area = switch (user) {
+      final centre? => LatLngBounds(mapArea(centre).$1, mapArea(centre).$2),
+      null => null,
+    };
     return Stack(
       fit: StackFit.expand,
       children: [
         FlutterMap(
           options: MapOptions(
-            initialCenter: const LatLng(20, 0),
-            initialZoom: 2,
+            initialCenter: user ?? const LatLng(20, 0),
+            initialZoom: user == null ? 2 : 9,
+            minZoom: user == null ? null : _areaMinZoom,
             maxZoom: MapTiles.maxZoom,
-            initialCameraFit: pins.isEmpty
+            cameraConstraint: area == null
+                ? const CameraConstraint.unconstrained()
+                : CameraConstraint.containCenter(bounds: area),
+            initialCameraFit: user != null || pins.isEmpty
                 ? null
                 : CameraFit.coordinates(
                     coordinates: [for (final pin in pins) pin.$2],
@@ -54,6 +69,14 @@ class PlacesMap extends StatelessWidget {
               listenable: trip,
               builder: (context, _) => MarkerLayer(
                 markers: [
+                  if (user case final point?)
+                    Marker(
+                      point: point,
+                      child: Icon(
+                        Icons.my_location,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
                   for (final (place, point) in pins)
                     Marker(
                       point: point,

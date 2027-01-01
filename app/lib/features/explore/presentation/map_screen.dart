@@ -1,33 +1,59 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../data/user_location.dart';
+import '../domain/map_area.dart';
 import '../domain/place.dart';
 import '../domain/trip_selection.dart';
 import 'place_sheet.dart';
 import 'places_map.dart';
 
-class MapScreen extends StatelessWidget {
-  const MapScreen({super.key, required this.places, required this.trip});
+class MapScreen extends StatefulWidget {
+  const MapScreen({
+    super.key,
+    required this.places,
+    required this.trip,
+    this.locate = findUserLocation,
+  });
 
   final List<Place> places;
   final TripSelection trip;
+  final Future<LatLng?> Function() locate;
 
-  Future<void> _select(BuildContext context, Place place) async {
+  @override
+  State<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends State<MapScreen> {
+  late final Future<LatLng?> _user = widget.locate();
+
+  Future<void> _select(Place place) async {
     final details = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => PlaceSheet(place: place, trip: trip),
+      builder: (_) => PlaceSheet(place: place, trip: widget.trip),
     );
-    if (details != true || !context.mounted) return;
+    if (details != true || !mounted) return;
     await Navigator.pushNamed(
       context,
       AppRouter.place,
-      arguments: (place, trip),
+      arguments: (place, widget.trip),
     );
+  }
+
+  bool _allFar(LatLng user) {
+    final points = [
+      for (final place in widget.places)
+        if ((place.latitude, place.longitude) case (final lat?, final lng?))
+          LatLng(lat, lng),
+    ];
+    return points.isNotEmpty &&
+        !points.any((point) => insideMapArea(user, point));
   }
 
   @override
@@ -44,27 +70,40 @@ class MapScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.small),
-              child: Text(
-                [
-                  if (places.any((place) => place.sample)) labels.sampleNotice,
-                  labels.mapNeedsInternet,
-                ].join(' '),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            Expanded(
-              child: PlacesMap(
-                places: places,
-                trip: trip,
-                onSelect: (place) => _select(context, place),
-              ),
-            ),
-          ],
+        child: FutureBuilder<LatLng?>(
+          future: _user,
+          builder: (context, snapshot) {
+            // The map takes its starting point once, so wait for the answer.
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final user = snapshot.data;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.small),
+                  child: Text(
+                    [
+                      if (widget.places.any((place) => place.sample))
+                        labels.sampleNotice,
+                      labels.mapNeedsInternet,
+                      if (user != null && _allFar(user)) labels.mapPlacesFar,
+                    ].join(' '),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Expanded(
+                  child: PlacesMap(
+                    places: widget.places,
+                    trip: widget.trip,
+                    user: user,
+                    onSelect: _select,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

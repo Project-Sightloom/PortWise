@@ -565,3 +565,15 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - [x] Map screen from Explore (OpenStreetMap), sample pins at made-up positions, pin summary, add to trip, details. Privacy text added in en/hi/ar.
 - [ ] Unverified on any device. Legal review: privacy text changed but notice version not raised, so existing users are not asked again.
 - [ ] Before release: consider a switchable tile provider; public OpenStreetMap servers give no guarantee.
+
+## Map plan - owner idea, 1 January 2027 (not built)
+
+- [ ] When trip planning exists: open the map on the trip's port area and stop panning/zooming far outside it.
+- flutter_map 8.4.0 already caches viewed tiles on Android (app cache folder, 1 GB default limit; consider a smaller one). The phone may clear it.
+- Expired tiles are re-checked online and are not shown without internet, so this is not a real offline map. OpenStreetMap forbids pre-downloading areas; true offline needs another source (e.g. Protomaps).
+
+## Map around the user - 1 January 2027 (analyze only; not built, not tested)
+
+- [x] Owner decision: OpenStreetMap, map held to 100 miles around the user's location (mapRadiusMiles). Replaces the port-area idea above for now.
+- [x] Location asked when the map opens; refused or unavailable keeps the old view of the places.
+- [ ] No tests for the area calculation or location states (owner: no testing for now). Play data safety form must list approximate location before release.

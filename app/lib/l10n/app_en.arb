@@ -205,6 +205,7 @@
   "showMap": "Show map",
   "mapTitle": "Map",
   "mapNeedsInternet": "The map needs internet.",
-  "mapPrivacy": "When you open the map, your device downloads map pictures from OpenStreetMap. Their servers receive your internet address and the map area you view. PortWise does not send your name or GPS location.",
+  "mapPrivacy": "When you open the map, PortWise asks for your approximate location to centre it. It is used only on your device and is not saved. The map pictures come from OpenStreetMap, whose servers receive your internet address and the map area you view.",
+  "mapPlacesFar": "These places are more than 100 miles from you.",
   "viewDetails": "View details"
 }
