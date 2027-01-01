@@ -1,0 +1,54 @@
+# PortWise
+
+PortWise helps seafarers decide where they can go during shore leave, what it will cost and when they need to head back. It covers ports worldwide and supports multiple languages. Singapore is an example, not a coverage limit.
+
+## Product decisions
+
+- Android package `com.portwise.navyrix` and a companion website
+- Supabase for backend services
+- All features free for users, including offline downloads and emergency help
+- Prefer open-source tools and licensed public data. Track infrastructure costs separately.
+
+## Navigation
+
+| Screen | What sailors can do |
+| --- | --- |
+| Home | Check upcoming ports, local and ship time, weather and exchange rates. |
+| Explore | Search ports, terminals, permitted pickup points, transport, shops, food, attractions and seafarer services on a map. |
+| Plan Trip | Build a shore leave itinerary for one sailor or a crew. |
+| Community | Review places, suggest corrections and reuse shared itineraries. |
+| Saved | Open downloaded port guides, maps, addresses, tickets and plans offline. |
+
+Keep SOS accessible from every main screen without login.
+
+## Smart Shore Leave Planner
+
+Start with a rule-based planner that works without a paid AI service. Ask for the starting gate, available time, all-aboard deadline, time basis, budget, interests and return buffer.
+
+1. Confirm ship time and port time separately. Show both dates when they differ.
+2. Estimate the return journey including traffic, shuttle or launch schedules, terminal access and security clearance. Reserve the safety buffer before scheduling activities.
+3. Fit open destinations, travel and costs into the remaining time. Offer indoor or alternative stops when weather or closures affect a plan.
+4. Show the latest departure for the ship, countdown and offline reminders. If time is insufficient, decline the trip. Flag missing critical return information instead of guessing.
+5. Support live budget tracking, shared expenses, private itinerary sharing, saved pickup points and a local-language destination card for taxi drivers.
+
+For example, with all aboard at 16:00, a 90-minute buffer and 45 minutes for the full return journey, leave the attraction by 13:45 to reach the ship by 14:30. These example times use one clock.
+
+## Port and place information
+
+Show photos, reviews, opening hours, ticket prices in local currency and USD, official booking links, directions, distance from the selected gate, transport costs, travel times and last verification date. Distinguish unknown prices from free admission.
+
+Filter by budget, free entry, open now, walking distance, radius, sailor recommendations, recent verification, short visits and offline availability. Allow offline saving and suggested edits.
+
+## Emergency help
+
+- Organize contacts by country and port for police, fire, ambulance, coast guard, maritime rescue coordination centres, port security, hospitals, consulates, ITF inspectors, welfare and mental health services.
+- Support private ship, agent and personal contacts, a private medical card, hospital directions, multilingual messages, lost passport guidance and missed ship assistance.
+- Offer a dialer, GPS coordinates and user-controlled location sharing. Explain when calls or messages require connectivity.
+- Cache verified contacts with their source and review date. Community edits require official verification before publication. Never invent missing numbers.
+- Protect sensitive records and keep personal locations and itineraries private by default.
+
+## Proposed data and mapping tools
+
+Evaluate MapLibre with OpenStreetMap data, PMTiles for offline maps, Valhalla or OSRM for routing, and Wikidata or Wikivoyage for destination information. Prefer official sources for tickets, restrictions and emergency contacts. Check licences, attribution, offline redistribution, update frequency and hosting costs before integration.
+
+See [notes.md](notes.md) for progress and verification gaps.
