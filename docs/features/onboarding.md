@@ -5,3 +5,7 @@ Short skippable welcome, continue as guest, free account creation or sign in. Op
 ## Profile fields
 
 Full name required for registered profile completion; prefill from trusted sign-in provider when available, editable. Guest access remains possible without name. Show optional rank/designation only when Seafarer is selected; include deck, engine, electrical, catering and other ranks, editable later. Rank is self-reported and does not confer sailor verification. Do not expose profile name/rank automatically in anonymous posts. Validate name without excluding legitimate international names.
+
+## First-launch privacy and access proposal
+
+Splash -> privacy policy and terms acknowledgement -> permission education/setup -> welcome/login/guest -> registered profile -> Home. Show purpose of location, camera, microphone, contacts, calls, messages and notifications. Permissions optional; denial/skip preserves unrelated features; request runtime permissions in context, not blanket mandatory grants. Prefer system contact picker/manual entry, dialer and messaging composer without call log/SMS/contact-list access. No automatic calls/messages. Separate optional consent from terms; policy version and acknowledgement, accessible from Settings. Final legal text and current Android/Play requirements pending verification.
