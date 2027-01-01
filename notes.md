@@ -59,3 +59,12 @@ Documentation only; no code or backend changes.
 - [ ] Plan Community screen next.
 
 Documentation only; no code, dependencies or backend changes.
+
+## Community planning update
+
+- [x] Created and verified three Community planning documents.
+- [x] Restricted anonymous posting to verified sailors; recorded configurable server-side cooldowns and daily limits, independent modules and no initial private messaging.
+- [ ] Verify identity method, privacy, moderation, translation/storage costs and rate-limit behavior.
+- [ ] Plan Saved screen next.
+
+Documentation only; no implementation or backend changes.
