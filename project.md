@@ -88,3 +88,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 ### Saved library details
 
 [Saved](docs/features/saved.md), [download management](docs/features/downloads.md) and [document vault](docs/features/document-vault.md) own detailed requirements.
+
+### Settings details
+
+[Settings](docs/features/settings.md), [data settings](docs/features/data-settings.md) and [privacy settings](docs/features/privacy-settings.md) own detailed requirements.
