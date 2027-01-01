@@ -51,7 +51,7 @@ Show the local value of USD 1, a two-way calculator and optional home currency. 
 
 ## Community updates
 
-Put Add information, Suggest an edit, Report an issue and Still accurate? on each port page. Accept missing terminals, permitted photos and offline drafts with optional sync. Require a free account to submit and allow a hidden public identity. Track pending, verified, recent, outdated and disputed reports. Provide moderation, spam controls, history and rollback. Keep sensitive vessel and restricted access details out of public posts. Review safety-critical changes against official sources regardless of votes or contributor badges.
+Put Add information, Suggest an edit, Report an issue and Still accurate? on each port page. Accept missing terminals, permitted photos and offline drafts with optional sync. Require a free account to submit and allow a hidden public identity only for verified sailors. Track pending, verified, recent, outdated and disputed reports. Provide moderation, spam controls, history and rollback. Keep sensitive vessel and restricted access details out of public posts. Review safety-critical changes against official sources regardless of votes or contributor badges.
 
 ## Emergency help
 
@@ -80,3 +80,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 ### Plan Trip details
 
 [Plan Trip](docs/features/plan-trip.md), [group trips](docs/features/group-trips.md) and [expenses](docs/features/expenses.md) own detailed screen and module requirements. Reuse trip-flow and existing planner safety rules.
+
+### Community details
+
+[Community](docs/features/community.md), [sailor verification](docs/features/sailor-verification.md) and [moderation and rate limits](docs/features/community-moderation.md) own detailed requirements.
