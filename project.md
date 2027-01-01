@@ -76,3 +76,7 @@ These documents own their respective detailed requirements; the project overview
 ### Explore and trip flow
 
 Detailed requirements: [Explore](docs/features/explore.md), [place details](docs/features/place-details.md), [terminals](docs/features/port-terminals.md), [maps](docs/features/maps.md), [filters](docs/features/filters.md), [transport](docs/features/transport.md), [trip flow](docs/features/trip-flow.md). These documents own detailed UI and flow requirements; existing planner safety rules remain authoritative.
+
+### Plan Trip details
+
+[Plan Trip](docs/features/plan-trip.md), [group trips](docs/features/group-trips.md) and [expenses](docs/features/expenses.md) own detailed screen and module requirements. Reuse trip-flow and existing planner safety rules.
