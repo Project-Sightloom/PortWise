@@ -112,3 +112,7 @@ See [Admin Console](docs/features/admin-console.md) and [Admin Roles](docs/featu
 ### Database
 
 Approved logical architecture: [database.md](docs/database.md). First-launch privacy and permissions proposal in onboarding documentation.
+
+### Data providers
+
+See [data providers and automatic failover](docs/data-providers.md). Licensed free providers first, automatic quota-aware fallback, no automatic paid upgrades.
