@@ -6,14 +6,14 @@ Approved placement and content requirements for the planned app. This is a produ
 
 **Privacy and support** R.NAVYRIX@GMAIL.COM
 
-Show this identity in the Privacy Policy, Terms and Settings → About → Legal. Offer a selectable email address even without an email app. Never ask for passwords, verification codes, medical files or identity documents by email.
+Show this identity in the Privacy Policy, Terms and Settings → About. Offer a selectable email address even without an email app. Never ask for passwords, verification codes, medical files or identity documents by email.
 
 ## What users see
 
 | Where | Visible information and actions |
 | --- | --- |
 | After splash, before sign-in | Open the Privacy Policy with a short plain-language summary first. Show Terms & Conditions, full text, developer contact and the option to leave. Label agreement to terms clearly. Keep optional choices separate and off by default. Provide direct access to SOS without acceptance, sign-in or GPS. |
-| Settings → About → Legal | Offer Privacy Policy, Terms & Conditions including the software licence, Community Guidelines, Safety & Travel, Third-party services, Open-source licences and Contact. Group related items under these headings. Guests can read the bundled documents offline. |
+| Settings → About | Show Privacy Policy, Terms & Conditions and Open Source Licences as [direct Settings rows](features/settings.md). Include Community Guidelines, Safety & Travel, Third-party services and Contact in the relevant sections. Guests can read the bundled documents offline. |
 | Settings → Privacy & Account | Show permissions, optional sync and consent controls, data retention, export, correction, account deletion and separate local data removal. Explain exactly what each action changes. Guests can clear local data without creating an account. |
 | Before optional access | Explain the data, purpose, recipient, retention and alternative before collection. Use native permission prompts only when needed. Denial must preserve unrelated functions. |
 | Before posting, uploading or messaging | Require agreement to the Community Guidelines before contributing. Show who will see the content. Make report and block actions available in context. |
