@@ -96,3 +96,7 @@ Detailed requirements: [Explore](docs/features/explore.md), [place details](docs
 ### Help and support
 
 See [Help and support](docs/features/help.md) for detailed requirements.
+
+### Emergency and translation details
+
+See [Emergency](docs/features/emergency.md) and [Translation](docs/features/translation.md) for approved location-based SOS and full text/voice translation requirements.
