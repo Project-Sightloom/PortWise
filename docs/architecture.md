@@ -1,0 +1,3 @@
+# Modular architecture
+
+Planning only; Android stack and file extensions not selected. Separate feature folders for home, community, explore, plan_trip, saved, settings, help, emergency, weather and currency. Separate screens, reusable components, state, data access, business logic and tests where independently useful. Shared core for navigation, theme, security and database. Independent TopBar, NavigationDock, ThemePullCord and SOSButton components. Home assembles independent cards; shared weather, currency, location and planner logic is not duplicated. One source of truth per requirement/configuration; avoid needless tiny files. Supabase remains planned backend. No implementation until planning is approved.
