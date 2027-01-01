@@ -120,3 +120,7 @@ See [data providers and automatic failover](docs/data-providers.md). Licensed fr
 ### Technology stack
 
 See [approved Android stack](docs/technology-stack.md).
+
+### Development resources
+
+Use the [approved resource inventory](docs/development-resources.md) for feature planning, design review, implementation and testing. Expand it as needs arise. See [provider and app research](research.md) for public data and product references.
