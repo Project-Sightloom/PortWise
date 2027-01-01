@@ -74,6 +74,8 @@ Use these as references or selectively vetted tools. This file does not install 
 
 Before installation check the exact release, licence, permissions, source, maintenance, advisories and dependencies. Check npm, PyPI and MCP registry identities against upstream. Skip suspicious or unlicensed packages. Record approved version, purpose, cost, data access and removal steps in notes.md. Never enable paid services, trials, background capture or external memory sync without explicit approval. Keep independent projects isolated.
 
+Use the existing instruction-only workflow by default. AgentShield (https://github.com/affaan-m/agentshield, official npm package `ecc-agentshield`) is an optional local scanner; do not enable auto-fix or paid Opus analysis. Keep memory hooks disabled until capture scope, model costs and exact release security are verified. See the tool selection checkpoint in notes.md.
+
 ## Test and review before handoff
 
 - Start with a failing test for changed behavior. Implement the smallest fix, rerun it and refactor. Mirror feature paths in `app/test/`. Test shared calculations once and test their integration where used.
