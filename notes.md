@@ -104,3 +104,13 @@ Documentation only; no implementation.
 - [ ] Plan login and onboarding next.
 
 Documentation only; no implementation or backend changes.
+
+## Authentication and onboarding planning update
+
+- [x] Created and verified authentication and onboarding documents.
+- [x] Recorded direct verified-provider sign-in, trusted domain allowlist, disposable email blocking, manual ownership verification security exception, guest migration and permissions.
+- [x] All nine core screen plans recorded.
+- [ ] Verify current auth provider capabilities, costs, allowlist edge cases, account linking and privacy compliance.
+- [ ] Plan branding, database, data sources, security, stack, development roadmap and testing.
+
+Documentation only; no implementation or backend changes.
