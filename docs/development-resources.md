@@ -1,6 +1,6 @@
 # PortWise development resources
 
-The approved starting inventory contains 66 repository references and six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
+The inventory contains 77 repository references including 11 security additions (67–77), plus six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
 
 ## How to use the list
 
@@ -120,6 +120,26 @@ The approved starting inventory contains 66 repository references and six suppor
 | 64 | [google/modernstorage](https://github.com/google/modernstorage) | Storage archive |
 | 65 | [googlefonts/noto-fonts](https://github.com/googlefonts/noto-fonts) | Legacy font collection |
 | 66 | [googlefonts/atkinson-hyperlegible-next](https://github.com/googlefonts/atkinson-hyperlegible-next) | Archived type project |
+
+## Security for AI-assisted development
+
+Use these as defensive review candidates for PortWise. Start with human review of generated changes. Never give an agent production credentials, run an unreviewed hook or upload a private build to a public scanner. Apply the adoption checks above to every tool.
+
+| ID | GitHub source | Intended use |
+| --- | --- | --- |
+| 67 | [OWASP/secure-agent-playbook](https://github.com/OWASP/secure-agent-playbook) | Review the scope and permissions of agent skills. Use security guidance during planning and review. |
+| 68 | [OWASP/CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries) | Use the [AI coding checklist](https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.md) to verify generated dependencies, input handling and authorization. |
+| 69 | [raroque/vibe-security-skill](https://github.com/raroque/vibe-security-skill) | Community checklist only. Review generated backend rules and accidental exposure of secrets. Confirm findings against official guidance. |
+| 70 | [OWASP/masvs](https://github.com/OWASP/masvs) | Define mobile requirements for local documents, identity, networking and privacy. |
+| 71 | [OWASP/mastg](https://github.com/OWASP/mastg) | Map those requirements to authorized tests of our own builds using synthetic data. |
+| 72 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | Check staged changes for secrets with redacted output. |
+| 73 | [google/osv-scanner](https://github.com/google/osv-scanner) | Check supported lockfiles against known advisories. Record coverage gaps. |
+| 74 | [ossf/scorecard](https://github.com/ossf/scorecard) | Review upstream maintenance and supply-chain practices alongside manual checks. |
+| 75 | [zizmorcore/zizmor](https://github.com/zizmorcore/zizmor) | Check GitHub Actions permissions, inputs and dependency pinning when workflows exist. |
+| 76 | [supabase/splinter](https://github.com/supabase/splinter) | Review database policies in staging. Also test denials for guests, other users and non-admins. |
+| 77 | [MobSF/Mobile-Security-Framework-MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF) | Inspect our release APK locally for unexpected permissions, exported components and sensitive logging. |
+
+Review generated code and the tests together. Verify that clients cannot grant themselves sailor or admin roles. Keep private documents out of logs, backups, reports and prompts. Before release, reconcile build findings with the [legal checklist](legal-release.md). A tool entry does not mean that it has run.
 
 ## Supporting resources
 
