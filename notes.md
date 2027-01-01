@@ -87,3 +87,11 @@ Documentation only; no implementation or backend changes.
 - [ ] Plan Help and SOS next.
 
 Documentation only; no implementation or backend changes.
+
+## Help planning update
+
+- [x] Created and verified Help planning document, independent modules, offline articles and consent-based support diagnostics.
+- [ ] Verify support costs, privacy and spam limits.
+- [ ] Plan SOS next.
+
+Documentation only; no implementation.
