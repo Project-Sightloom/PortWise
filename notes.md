@@ -158,3 +158,5 @@ Documentation only; no backend or account changes.
 - [ ] Confirm production data flows, retention, audience, providers and applicable law before approving final policy text. Implement and test the listed screens only when development resumes.
 
 This update is planning only. No app, scanner, public policy site or deployment changes are included.
+
+- [x] Cross-checked the existing About section in docs/features/privacy-settings.md. Specified the three direct legal rows, search aliases, offline guest access and back navigation in docs/features/settings.md. No extra submenu or duplicate policy text.
