@@ -126,3 +126,8 @@ Documentation only; no implementation or backend changes.
 - [ ] Logo and splash screen on hold.
 
 Documentation only; no backend or account changes.
+
+- [x] Recorded approved database architecture and verified documentation.
+- [x] Recorded first-launch privacy/permission proposal with optional access and least-privilege alternatives.
+- [ ] Verify current Android/Google Play permissions, privacy policy and legal requirements; implement and test denial paths.
+- [ ] Next: free data sources and APIs.
