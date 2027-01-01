@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../features/home/presentation/home_screen.dart';
+import 'router.dart';
 
 class PortWiseApp extends StatelessWidget {
   const PortWiseApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const MaterialApp(
+  Widget build(BuildContext context) => MaterialApp(
     title: 'PortWise',
     debugShowCheckedModeBanner: false,
-    home: HomeScreen(),
+    theme: ThemeData.light(),
+    darkTheme: ThemeData.dark(),
+    onGenerateRoute: AppRouter.generate,
   );
 }

@@ -223,3 +223,10 @@ Planning only. No app changes, services, installs or deployments.
 - [ ] Run Flutter formatting, analyze, tests and Android APK build on owner laptop. No SDK execution or device verification in this session.
 - [ ] Vet dependencies and tools; existing manifest unchanged. Complete security and offline storage boundaries, localization and accessibility review before marking Phase 1 complete.
 - No live services, permissions, emergency numbers or paid dependencies added. Phase 1 remains incomplete.
+
+## Phase 1 foundation follow-up
+
+- [x] Centralized routing; system light/dark defaults; accessible SOS target; local-only repository and storage contract with explicit unavailable result and retry; unit tests for missing and failing local reads.
+- [x] No new packages, permissions, credentials, network clients or live services added. SQLite implementation and server authorization remain later-phase work; no sensitive storage is enabled.
+- [ ] Dependency/tool provenance and vulnerability audit, formatting, analyzer, widget/unit tests, device accessibility and APK remain unverified. Existing dependency manifest and lock unchanged. Owner requested laptop testing only after implementation.
+- [ ] Review remaining Phase 1 acceptance checks and resolve failures before completion. No claim of working APK.

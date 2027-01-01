@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../features/emergency/presentation/emergency_screen.dart';
+import '../../app/router.dart';
 
 class SosButton extends StatelessWidget {
   const SosButton({super.key});
 
   @override
   Widget build(BuildContext context) => TextButton(
-    onPressed: () => Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const EmergencyScreen()),
-    ),
-    child: const Text('SOS'),
+    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+    onPressed: () => Navigator.of(context).pushNamed<void>(AppRouter.emergency),
+    child: const Text('SOS', semanticsLabel: 'SOS emergency help'),
   );
 }
