@@ -2,7 +2,7 @@
 
 ## 1 January 2027 · Planning
 
-Read this log before editing. Keep feature requirements in [project.md](project.md) and record decisions, completed work, test results and blockers here. Use lowercase filenames consistently.
+Read this log before editing. Keep product scope in [project.md](project.md) and detailed requirements in linked docs and record decisions, completed work, test results and blockers here. Use lowercase filenames consistently.
 
 ### Completed
 
@@ -15,7 +15,7 @@ This update covers documentation only. No application build, backend setup, inst
 ### Decisions
 
 - Start with a rule-based trip planner to avoid a paid AI dependency.
-- Keep ship and local time visible together because the return deadline may use a different clock.
+- Keep ship and local time comparison inside Plan Trip; Home shows selected port local time only.
 - Keep emergency information available without an account. Separate official contact verification from community suggestions.
 
 ### Proposed development checklist
@@ -32,3 +32,12 @@ This update covers documentation only. No application build, backend setup, inst
 ### Open risks
 
 Worldwide coverage, live prices and emergency contacts remain unverified. Free access for sailors does not guarantee zero hosting costs. No release is scheduled.
+
+## UI and performance planning update
+
+- [x] Created and read back nine separate planning documents linked from project.md.
+- [x] Recorded curved animated dock, theme cord, original assets, compact Home, GPS-optional browsing, SOS jurisdiction separation, modular architecture, cache/search/offline and performance targets.
+- [ ] Verify provider terms, cache intervals, Android stack, asset licenses and performance targets before implementation.
+- [ ] Plan Explore screen next.
+
+Documentation only; no code, assets, dependencies or backend changes. Search document creation succeeded despite a tool-call limit; read-back confirmed its content. Performance and live data remain untested.
