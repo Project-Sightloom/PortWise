@@ -108,3 +108,7 @@ See [Authentication](docs/features/auth.md) and [Onboarding](docs/features/onboa
 ### Administration
 
 See [Admin Console](docs/features/admin-console.md) and [Admin Roles](docs/features/admin-roles.md). Proposed database architecture: Supabase PostgreSQL and local SQLite; private medical and document vault encrypted locally. Logo and splash screen on hold.
+
+### Database
+
+Approved logical architecture: [database.md](docs/database.md). First-launch privacy and permissions proposal in onboarding documentation.
