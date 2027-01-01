@@ -73,7 +73,7 @@ The [PortWise icon and Cinematic Port Arrival splash](docs/assets.md) are approv
 
 ## Detailed planning documents
 
-[Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Assets](docs/assets.md) · [Caching](docs/caching.md) · [Search](docs/search.md) · [Performance](docs/performance.md) · [Offline](docs/offline.md).
+[Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [Edge-to-edge and adaptive layouts](docs/adaptive-layouts.md) · [Assets](docs/assets.md) · [Caching](docs/caching.md) · [Search](docs/search.md) · [Performance](docs/performance.md) · [Offline](docs/offline.md).
 
 These documents own their respective detailed requirements; the project overview retains product scope and planner safety rules.
 

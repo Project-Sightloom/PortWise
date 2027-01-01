@@ -166,3 +166,10 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [x] Stored the two approved source PNGs under assets/branding and assets/splash. Verified PNG decoding, dimensions and matching Git blob IDs. Recorded provenance and checksums in assets/licenses.md.
 - [x] Updated docs/assets.md, docs/design-system.md and project.md to replace the branding hold and document the cinematic launch, first-run, returning and reduced-motion flows.
 - [ ] Prepare adaptive launcher and store exports, separate motion layers and test launch behavior after development is authorized. No runtime changes in this update.
+
+## Approved design and adaptive Android planning · main from 37f06fb
+
+- [x] Recorded approved themes, colors, type and dimensions in docs/design-system.md. Calculated light accent contrast against white at about 2.16 to 1. Use dark ink on orange and retain non-color selection cues.
+- [x] Reviewed Android and Play guidance. Linked docs/adaptive-layouts.md from project.md. Use window size and posture so Fold, Flip, tablet and split-screen changes preserve the active task.
+- [x] Checked planning links and formatting. This update changes documentation only.
+- [ ] Verify minimum OS, optional hardware, target API, native libraries and actual Play catalogue coverage before release. Run the adaptive layout test matrix once development is authorized.
