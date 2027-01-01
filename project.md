@@ -124,3 +124,7 @@ See [approved Android stack](docs/technology-stack.md).
 ### Development resources
 
 Use the [approved resource inventory](docs/development-resources.md) for feature planning, design review, implementation and testing. Expand it as needs arise. See [provider and app research](research.md) for public data and product references.
+
+### Legal and security review
+
+See [legal documents and in-app disclosures](docs/legal-release.md) for placement, developer contact and release checks. Use [security resources 67–77](docs/development-resources.md#security-for-ai-assisted-development) for AI-assisted code review, mobile, database and supply-chain checks.
