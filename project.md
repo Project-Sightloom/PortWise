@@ -100,3 +100,7 @@ See [Help and support](docs/features/help.md) for detailed requirements.
 ### Emergency and translation details
 
 See [Emergency](docs/features/emergency.md) and [Translation](docs/features/translation.md) for approved location-based SOS and full text/voice translation requirements.
+
+### Authentication and onboarding
+
+See [Authentication](docs/features/auth.md) and [Onboarding](docs/features/onboarding.md) for approved requirements and trusted-provider sign-in rules.
