@@ -1,0 +1,3 @@
+# Assets
+
+Use original or licensed image/vector assets for logo, launcher/adaptive icons, splash artwork, onboarding, illustrations, empty states and custom icons; do not draw static artwork in application code. Native code is appropriate for layouts, dock geometry, moving ball, theme cord and animations. Separate branding, icons/navigation, icons/weather, icons/emergency, splash, onboarding, illustrations, empty-states and fonts folders. Optimize sizes; record provenance and licenses in assets/licenses.md. Verify Android adaptive icon and splash requirements before implementation. No artwork created yet.
