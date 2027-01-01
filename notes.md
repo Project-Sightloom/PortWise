@@ -116,3 +116,13 @@ Documentation only; no implementation or backend changes.
 Documentation only; no implementation or backend changes.
 
 - [x] Updated onboarding with required registered full name, optional conditional seafarer rank, editable provider-name prefill and guest exception; verified documentation.
+
+## Admin planning update
+
+- [x] Documented approved in-app admin console, review-before-publish, audit and rollback.
+- [x] Documented owner-only role management and scoped delegated access.
+- [ ] Verify role enforcement, secure owner bootstrap/recovery, MFA, expiry/revocation, atomic approvals and rollback tests.
+- [ ] Complete database schema and access policies.
+- [ ] Logo and splash screen on hold.
+
+Documentation only; no backend or account changes.
