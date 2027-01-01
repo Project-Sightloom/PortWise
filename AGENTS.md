@@ -4,7 +4,7 @@ Read this before changing the repository. For another project, replace the proje
 
 ## Project facts
 
-The Flutter project lives in `app/`. Android application ID and namespace are `com.portwise.navyrix`. Target Android and web. The product is a free, multilingual, offline-capable port guide. Supabase is planned. Check actual code before claiming a feature exists. See [product requirements](project.md) and [research](research.md).
+The Flutter project lives in `app/`. Android application ID and namespace are `com.portwise.navyrix`. Target Android and web. The product is a free, multilingual, offline-capable port guide. Supabase account code exists; no live project is connected. Check actual code before claiming a feature exists. See [product requirements](project.md) and [research](research.md).
 
 ## Start and resume work
 
@@ -58,23 +58,9 @@ Keep feature-only widgets inside their feature. Extract shared behavior when the
 - Weather refresh, USD conversion, time-zone conversion and return-buffer calculation each have one owner. Changing a weather provider should affect its adapter and tests. Screens never query Supabase or parse provider JSON.
 - Repositories coordinate cache freshness, retries and offline reads. Show source and time. Distinguish unknown values from zero. Keep ship and local time explicit. Never invent emergency numbers, safety conditions or return schedules.
 
-## Tool shortlist and cost controls
+## Tools and cost controls
 
-Use these as references or selectively vetted tools. This file does not install plugins, enable hooks or grant access. The default memory workflow above requires only Git.
-
-| Source | Use and limits |
-| --- | --- |
-| [Ponytail](https://github.com/DietrichGebert/ponytail) · MIT | Question unnecessary code. Review changes and audit related paths for hidden duplication, failure modes and missing tests. |
-| [ECC](https://github.com/affaan-m/ECC) · MIT | Select planner, TDD guide, code reviewer and security reviewer as needed. Review hooks and scanner scope before enabling. |
-| [Superpowers](https://github.com/obra/superpowers) · MIT | Choose a focused debugging or verification skill when needed. Avoid overlapping workflows. |
-| [Context7](https://github.com/upstash/context7) · MIT repository | Retrieve targeted library documentation and confirm it upstream. Never send private code in queries. Check service limits. |
-| [Context Mode](https://github.com/mksglu/context-mode) | Reference for controlling large outputs. Restricted licence. Exclude from default installation. |
-| [claude-mem](https://github.com/thedotmack/claude-mem) · Apache-2.0 repository | Optional local session recall. Check editor support, capture scope, deletion and model costs before recording anything. |
-| [Hindsight](https://github.com/hindsightai/hindsight) · MIT repository | Optional shared recall. Prefer isolated local storage and a local model such as Ollama. Hosted inference may require a provider key and incur charges. |
-
-Before installation check the exact release, licence, permissions, source, maintenance, advisories and dependencies. Check npm, PyPI and MCP registry identities against upstream. Skip suspicious or unlicensed packages. Record approved version, purpose, cost, data access and removal steps in notes.md. Never enable paid services, trials, background capture or external memory sync without explicit approval. Keep independent projects isolated.
-
-Use the existing instruction-only workflow by default. AgentShield (https://github.com/affaan-m/agentshield, official npm package `ecc-agentshield`) is an optional local scanner; do not enable auto-fix or paid Opus analysis. Keep memory hooks disabled until capture scope, model costs and exact release security are verified. See the tool selection checkpoint in notes.md.
+Installed tools, sources and skip reasons are in [docs/TOOLS.md](docs/TOOLS.md). Before installing anything check the exact release, licence, permissions, source, maintenance, advisories and dependencies (npm, PyPI and MCP identities against upstream), and record version, purpose, cost, data access and removal steps there. Skip suspicious or unlicensed packages. Never enable paid services, trials, hooks with background capture or external memory sync without explicit approval. Never send private code in documentation queries. Keep independent projects isolated. AgentShield may be used only as a local scan without auto-fix or paid analysis.
 
 ## Test and review before handoff
 

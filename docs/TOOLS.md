@@ -55,3 +55,4 @@ Background only; where it differs from the sections above, the sections above ar
 ## App dependency added 1 January 2027
 
 - video_player 2.14.1 (pub.dev, Flutter team, BSD-3-Clause): plays the bundled splash video. Free, no account, no network use for bundled files. Brings video_player_android 2.13.1, video_player_web 2.4.0, video_player_avfoundation 2.12.6. Remove with `flutter pub remove video_player`.
+- flutter_map 8.4.0 (BSD-3-Clause) and latlong2 0.10.1 (Apache-2.0), added 1 January 2027: show OpenStreetMap tiles in Explore. Free, no account or key. Tile use follows operations.osmfoundation.org/policies/tiles (app id sent as User-Agent, visible credit, no offline download; best-effort service, no guarantee). Remove with `flutter pub remove flutter_map latlong2`.

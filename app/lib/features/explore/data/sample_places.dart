@@ -1,0 +1,72 @@
+import '../domain/place.dart';
+
+/// Invented places for trying Explore. None of them exist, and their map
+/// positions are made up around Kochi.
+const samplePlaces = [
+  Place(
+    id: 'museum',
+    name: 'Sample Maritime Museum',
+    category: PlaceCategory.attraction,
+    priceUsd: 3,
+    distanceKm: 2.5,
+    latitude: 9.9668,
+    longitude: 76.2430,
+    sample: true,
+  ),
+  Place(
+    id: 'park',
+    name: 'Sample Harbour Park',
+    category: PlaceCategory.attraction,
+    priceUsd: 0,
+    distanceKm: 1.2,
+    latitude: 9.9705,
+    longitude: 76.2590,
+    sample: true,
+  ),
+  Place(
+    id: 'cafe',
+    name: 'Sample Dockside Cafe',
+    category: PlaceCategory.food,
+    priceUsd: 5,
+    distanceKm: 0.8,
+    latitude: 9.9640,
+    longitude: 76.2660,
+    sample: true,
+  ),
+  Place(
+    id: 'market',
+    name: 'Sample Spice Market',
+    category: PlaceCategory.shopping,
+    distanceKm: 3.4,
+    latitude: 9.9572,
+    longitude: 76.2515,
+    sample: true,
+  ),
+  Place(
+    id: 'bus',
+    name: 'Sample Gate Bus Stop',
+    category: PlaceCategory.transport,
+    latitude: 9.9615,
+    longitude: 76.2700,
+    sample: true,
+  ),
+  Place(
+    id: 'clinic',
+    name: 'Sample Port Clinic',
+    category: PlaceCategory.medical,
+    distanceKm: 1.9,
+    latitude: 9.9560,
+    longitude: 76.2635,
+    sample: true,
+  ),
+  Place(
+    id: 'centre',
+    name: 'Sample Seafarers Centre',
+    category: PlaceCategory.welfare,
+    priceUsd: 0,
+    distanceKm: 0.6,
+    latitude: 9.9652,
+    longitude: 76.2712,
+    sample: true,
+  ),
+];

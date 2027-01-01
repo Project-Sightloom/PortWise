@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../explore/domain/trip_selection.dart';
+import '../../explore/presentation/explore_screen.dart';
 import 'coming_soon_screen.dart';
 import 'curved_dock.dart';
 import 'dock_item.dart';
@@ -17,7 +19,17 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   static const _home = 2;
+  static const _explore = 3;
   int _selected = _home;
+
+  /// Held here so picks survive switching tabs.
+  final _trip = TripSelection();
+
+  @override
+  void dispose() {
+    _trip.dispose();
+    super.dispose();
+  }
 
   void _select(int index) => setState(() => _selected = index);
 
@@ -39,11 +51,17 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) _select(_home);
       },
       child: Scaffold(
+        // Home and Explore stay alive; the rest are placeholders.
         body: IndexedStack(
-          index: _selected == _home ? 0 : 1,
+          index: switch (_selected) {
+            _home => 0,
+            _explore => 1,
+            _ => 2,
+          },
           children: [
             widget.home,
-            if (_selected == _home)
+            ExploreScreen(trip: _trip),
+            if (_selected == _home || _selected == _explore)
               const SizedBox.shrink()
             else
               ComingSoonScreen(title: current.label, icon: current.icon),
