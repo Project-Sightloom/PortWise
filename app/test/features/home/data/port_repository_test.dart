@@ -14,11 +14,17 @@ class FailingStore implements PortLocalStore {
 void main() {
   test('Missing local package is unavailable', () async {
     const repository = PortRepository(EmptyPortLocalStore());
-    expect(await repository.readSelectedPort(), isA<LocalUnavailable<PortSummary>>());
+    expect(
+      await repository.readSelectedPort(),
+      isA<LocalUnavailable<PortSummary>>(),
+    );
   });
 
   test('Local read failure is unavailable', () async {
     final repository = PortRepository(FailingStore());
-    expect(await repository.readSelectedPort(), isA<LocalUnavailable<PortSummary>>());
+    expect(
+      await repository.readSelectedPort(),
+      isA<LocalUnavailable<PortSummary>>(),
+    );
   });
 }

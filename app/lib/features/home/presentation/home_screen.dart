@@ -7,7 +7,10 @@ import '../data/port_repository.dart';
 import '../domain/port_summary.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.repository = const PortRepository(EmptyPortLocalStore())});
+  const HomeScreen({
+    super.key,
+    this.repository = const PortRepository(EmptyPortLocalStore()),
+  });
 
   final PortRepository repository;
 
@@ -38,13 +41,22 @@ class _HomeScreenState extends State<HomeScreen> {
             }
             final result = snapshot.data;
             if (result is LocalData<PortSummary>) {
-              return Text('${result.value.name}\nSource: ${result.source}\nVerified: ${result.verifiedAt.toUtc().toIso8601String()}');
+              return Text(
+                '${result.value.name}\nSource: ${result.source}\nVerified: ${result.verifiedAt.toUtc().toIso8601String()}',
+              );
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Port information is unavailable. No verified port data is loaded.'),
-                TextButton(onPressed: () => setState(() { _port = widget.repository.readSelectedPort(); }), child: const Text('Retry local read')),
+                const Text(
+                  'Port information is unavailable. No verified port data is loaded.',
+                ),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _port = widget.repository.readSelectedPort();
+                  }),
+                  child: const Text('Retry local read'),
+                ),
               ],
             );
           },

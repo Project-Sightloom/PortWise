@@ -17,13 +17,16 @@ void main() {
     expect(find.text('PortWise'), findsOneWidget);
   });
   testWidgets('SOS remains reachable with large text', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
-        child: child!,
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: const PortWiseApp(),
       ),
-      home: const PortWiseApp(),
-    ));
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('SOS'));
     await tester.pumpAndSettle();
