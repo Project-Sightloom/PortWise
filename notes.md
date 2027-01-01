@@ -180,3 +180,10 @@ This update is planning only. No app, scanner, public policy site or deployment 
 - [x] Updated docs/technology-stack.md, docs/architecture.md and project.md. Added six Flutter references (78–83) in docs/development-resources.md. Retained native references for platform-specific work.
 - [x] Checked documentation links, inventory numbering and diff. Planning only. No Flutter commands, code changes, dependency installs, cloud provisioning or builds.
 - [ ] Next plan backend access rules for guests, members, verified sailors, admins and the owner. Confirm plugin compatibility and iOS build readiness before claiming platform support.
+
+## AR Camera approved · main from 68c434b
+
+- [x] Reviewed Explore, Maps, trip flow, translation, offline and privacy plans. Added docs/features/ar-camera.md and linked the existing plans. First release targets basic overlays and offline translation. Advanced tracking depends on support and validation.
+- [x] Added ten candidates to docs/development-resources.md as six GitHub repositories and four pub.dev packages. No dependencies installed or cloud processing enabled.
+- [x] Checked relative links, candidate IDs, document formatting and scope. No application code or Flutter commands in this update.
+- [ ] Before adoption review exact SDK versions, licensing, model support, privacy and device compatibility. Test the AR acceptance cases on physical hardware when development is authorized. Backend access planning remains open.

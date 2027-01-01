@@ -16,7 +16,7 @@ PortWise helps seafarers decide where they can go during shore leave, what it wi
 | Screen | What sailors can do |
 | --- | --- |
 | Home | Compact selected-port dashboard; see [Home requirements](docs/features/home.md). |
-| Explore | Search ports, terminals, permitted pickup points, transport, shops, food, attractions and seafarer services on a map. |
+| Explore | Search ports, terminals, permitted pickup points, transport, shops, food, attractions and seafarer services in List, Map or AR Camera. |
 | Plan Trip | Build a shore leave itinerary for one sailor or a crew. |
 | Community | Review places, suggest corrections and reuse shared itineraries. |
 | Saved | Open downloaded port guides, maps, addresses, tickets and plans offline. |
@@ -78,6 +78,8 @@ The [PortWise icon and Cinematic Port Arrival splash](docs/assets.md) are approv
 These documents own their respective detailed requirements; the project overview retains product scope and planner safety rules.
 
 ### Explore and trip flow
+
+[AR Camera](docs/features/ar-camera.md) adds nearby labels, trip guidance, camera translation with optional menu price estimates and verified return-gate guidance. Plan basic overlays and downloaded translation for the first release. Keep advanced tracking optional and retain Map and List without AR support.
 
 Detailed requirements: [Explore](docs/features/explore.md), [place details](docs/features/place-details.md), [terminals](docs/features/port-terminals.md), [maps](docs/features/maps.md), [filters](docs/features/filters.md), [transport](docs/features/transport.md), [trip flow](docs/features/trip-flow.md). These documents own detailed UI and flow requirements; existing planner safety rules remain authoritative.
 

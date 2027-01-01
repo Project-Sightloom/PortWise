@@ -35,6 +35,12 @@ Explain location for nearby places, routing and SOS with manual port selection a
 
 Before voice or text goes to an external translation service, identify the service and offer a way to cancel. Explain any change in recipients caused by provider fallback. Do not silently switch to a provider with incompatible privacy terms. Keep terms acceptance, notice acknowledgement, optional consent and OS permission state distinct. Make withdrawal as easy to find as opt-in.
 
+### AR Camera and scanning
+
+Before [AR Camera](features/ar-camera.md) starts, explain photography restrictions, camera use and the option to continue with Map or List. Request location only for features that need it. Keep live frames and detected text in memory for the active task. Do not save frames, scans or precise location metadata by default. Explain where a user-approved capture is saved and how to delete it. Do not use camera access as permission to share.
+
+If ML Kit is selected, distinguish on-device input processing from SDK metrics and model downloads. Verify [ML Kit privacy terms](https://developers.google.com/ml-kit/terms) and [translation attribution](https://developers.google.com/ml-kit/language/translation/translation-terms) against the release build. Review [ARCore disclosure requirements](https://developers.google.com/ar/develop/privacy-requirements) for enabled features. Require separate review and approval before any cloud processing of camera or location data. Check store declarations and capture behavior on both platforms.
+
 ### Retention and deletion
 
 Before launch approve a schedule for each stored category, including cached searches, offline packs, profiles, verification evidence, expenses, messages, reports, audit records, backups and support requests. Record the storage location, purpose, deletion trigger, actual time limit, exceptions and processor cleanup. Never invent a retention period.

@@ -1,6 +1,6 @@
 # PortWise development resources
 
-The inventory contains 83 repository references including 11 security additions (67–77) and six Flutter resources (78–83), plus six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
+The inventory contains 89 repository references (1–89), four AR package references (AR1–AR4) and six supporting resources. Use this list when planning, building and reviewing each feature. Add new entries when a specific gap appears. Keep the original IDs stable.
 
 ## How to use the list
 
@@ -153,6 +153,25 @@ Review generated code and the tests together. Verify that clients cannot grant t
 | 83 | [flutter/agent-plugins](https://github.com/flutter/agent-plugins) | Review Flutter and Dart development skills before enabling individual tools. |
 
 Start with Dart analysis and Flutter tests. Keep Compose lint and screenshot tools scoped to any actual native Compose code. These entries are research references and candidates, not installed dependencies.
+
+## AR Camera and translation
+
+Ten candidates for the [AR Camera plan](features/ar-camera.md). Review the minimum OS, licences, model terms, telemetry, maintenance, runtime costs and device support before adoption. Select compatible components without running two camera or location sessions.
+
+| ID | Source | Intended use |
+| --- | --- | --- |
+| 84 | [Baseflow/flutter-geolocator](https://github.com/Baseflow/flutter-geolocator) | Location, distance and bearing for nearby places |
+| 85 | [fluttercommunity/plus_plugins](https://github.com/fluttercommunity/plus_plugins) | Evaluate sensors_plus for motion and tilt |
+| 86 | [google-ar/arcore-android-sdk](https://github.com/google-ar/arcore-android-sdk) | Optional Android spatial tracking and support checks |
+| 87 | [flutter-ml/google_ml_kit_flutter](https://github.com/flutter-ml/google_ml_kit_flutter) | Community bridge for on-device OCR, language identification and translation |
+| 88 | [tesseract-ocr/tesseract](https://github.com/tesseract-ocr/tesseract) | Alternative local recognition for scripts with gaps |
+| 89 | [tesseract-ocr/tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) | Test lightweight models including Arabic on real signs |
+| AR1 | [camera](https://pub.dev/packages/camera) | Flutter camera preview, zoom, torch and image stream |
+| AR2 | [ar_location_view](https://pub.dev/packages/ar_location_view) | Evaluate point-of-interest projection and label collision handling |
+| AR3 | [precise_compass](https://pub.dev/packages/precise_compass) | Evaluate heading quality against measured device behavior |
+| AR4 | [arkit_plugin](https://pub.dev/packages/arkit_plugin) | Optional iOS spatial tracking |
+
+Check [AR Optional setup](https://developers.google.com/ar/develop/java/enable-arcore), [ARKit availability](https://developer.apple.com/documentation/arkit/verifying-device-support-and-user-permission), [OCR script coverage](https://developers.google.com/ml-kit/vision/text-recognition/v2/languages) and [translation model management](https://developers.google.com/ml-kit/language/translation/android). Verify actual camera stream formats, rotation and recognition latency across target devices. Check SDK and model terms independently of the Flutter wrapper licence.
 
 ## Supporting resources
 
