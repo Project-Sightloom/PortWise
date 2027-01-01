@@ -271,7 +271,7 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 
 - [x] Read approved design and existing Home/SOS/root/tests. Added separate palette, spacing, typography, theme and shared reading layout; wired both screens and root; added light/dark SOS regression tests.
 - [x] Theme persistence and offline fonts continued in the following checkpoints.
-- [ ] Run formatter, analyzer, tests and APK build on owner SDK. Source changes are unverified at runtime; do not mark Phase 2 complete. Detailed manual matrix remains Phase 12.
+- [ ] Run formatter, analyzer, tests and APK build on owner SDK. Runtime acceptance remains separate from implementation. Detailed manual matrix remains Phase 12.
 
 ## Phase 2 appearance persistence checkpoint
 
@@ -279,10 +279,11 @@ Owner Windows verification: four tests passed, APK built, seven deprecated Mater
 - Selected official Flutter shared_preferences 2.5.6 (BSD-3-Clause; Android SDK 24+, web supported), https://pub.dev/packages/shared_preferences. Only non-sensitive theme string stored. Exact resolved transitive audit, SDK compatibility, lockfile and runtime tests pending owner SDK. No runtime font network requests.
 - [x] Superseded by the Phase 2 implementation below. GitHub base64 blob transfer supports binary assets.
 
-
 ## Phase 2 implementation on main (base d73797c6)
 
 - [x] Compared the source against the design and adaptive layout specifications. Keep onboarding in Phase 3 and full navigation in Phase 6.
 - [x] Bundled Manrope, Inter and IBM Plex Mono with OFL 1.1 notices. All three Git blob IDs matched the pinned upstream originals. Checked font tables for Latin text and weight ranges. Other scripts use platform fallback where needed. See assets/licenses.md.
-- [ ] Complete shared styles, offline state components and accessible Home and SOS layouts.
-- [ ] Review the final changes and regression cases. Owner requested source only, without cloud execution, builds or CI.
+- [x] Added shared status and reading widgets, an original vector harbour illustration, themed controls, saved-choice indicator, motion preferences, system bar styles and fold-aware layout. The compact layout keeps actions pinned and lets long headings scroll. Home distinguishes failed reads from missing local data. SOS still makes no calls.
+- [x] Added generated localisation configuration and English, Hindi and Arabic resources for the current shell. English is the fallback. Use Flutter's SDK delegates and the existing intl version for UTC output. No new permission or network service.
+- [x] Reviewed source and added regression cases for contrast, appearance restoration and device brightness, resize, keyboard, large text, RTL, a hinge, failed reads, retry, source, UTC and offline SOS. The 24 labels match across all three catalogues. The minimum calculated contrast among ten selected foreground/background pairs was 4.98:1. These are source checks only.
+- [ ] Runtime verification deferred by owner request. No cloud execution, build, CI, Flutter tests or analyzer run. The existing lockfile predates shared_preferences. Next local dependency resolution should refresh pubspec.lock and generate the l10n source. Review the resolved packages, language rendering, keyboard and screen reader behavior on device before release. Keep the broader device matrix in Phase 12.

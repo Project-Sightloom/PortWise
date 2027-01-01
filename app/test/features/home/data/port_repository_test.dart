@@ -20,11 +20,11 @@ void main() {
     );
   });
 
-  test('Local read failure is unavailable', () async {
+  test('Local read failure is distinct from a missing package', () async {
     final repository = PortRepository(FailingStore());
     expect(
       await repository.readSelectedPort(),
-      isA<LocalUnavailable<PortSummary>>(),
+      isA<LocalReadFailure<PortSummary>>(),
     );
   });
 }

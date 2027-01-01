@@ -11,7 +11,7 @@ class PortRepository {
     try {
       return await _store.readSelectedPort();
     } on Exception {
-      return const LocalUnavailable<PortSummary>();
+      return const LocalReadFailure<PortSummary>();
     }
   }
 }

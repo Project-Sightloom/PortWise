@@ -14,3 +14,8 @@ final class LocalData<T> extends LocalReadResult<T> {
 final class LocalUnavailable<T> extends LocalReadResult<T> {
   const LocalUnavailable();
 }
+
+/// Reading failed. Do not expose storage errors or show stale port details.
+final class LocalReadFailure<T> extends LocalReadResult<T> {
+  const LocalReadFailure();
+}

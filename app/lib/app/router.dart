@@ -6,7 +6,10 @@ import '../features/home/presentation/home_screen.dart';
 abstract final class AppRouter {
   static const emergency = '/emergency';
 
-  static Route<void>? generate(RouteSettings settings) {
+  static Route<void>? generate(
+    RouteSettings settings, {
+    bool reduceMotion = false,
+  }) {
     final Widget screen;
     switch (settings.name) {
       case '/':
@@ -16,6 +19,17 @@ abstract final class AppRouter {
       default:
         return null;
     }
-    return MaterialPageRoute<void>(settings: settings, builder: (_) => screen);
+    if (reduceMotion) {
+      return PageRouteBuilder<void>(
+        settings: settings,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (context, animation, secondaryAnimation) => screen,
+      );
+    }
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => screen,
+    );
   }
 }

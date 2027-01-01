@@ -10,7 +10,9 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final background = dark ? AppColors.nightBackground : AppColors.dayBackground;
+    final background = dark
+        ? AppColors.nightBackground
+        : AppColors.dayBackground;
     final scheme = ColorScheme.fromSeed(
       seedColor: dark ? AppColors.nightPrimary : AppColors.dayPrimary,
       brightness: brightness,
@@ -19,6 +21,7 @@ abstract final class AppTheme {
       onPrimary: dark ? AppColors.nightBackground : AppColors.daySurface,
       secondary: dark ? AppColors.nightAccent : AppColors.dayAccent,
       onSecondary: AppColors.ink,
+      tertiary: dark ? AppColors.nightSuccess : AppColors.daySuccess,
       surface: dark ? AppColors.nightSurface : AppColors.daySurface,
       onSurface: dark ? AppColors.nightText : AppColors.ink,
       onSurfaceVariant: dark ? AppColors.nightSecondary : AppColors.daySecondary,
@@ -26,23 +29,53 @@ abstract final class AppTheme {
       error: dark ? AppColors.nightEmergency : AppColors.dayEmergency,
       onError: dark ? AppColors.nightBackground : AppColors.daySurface,
     );
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+    final base = ThemeData(colorScheme: scheme);
+    final text = AppTypography.apply(base.textTheme);
+    const target = Size.square(AppSpacing.touchTarget);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radius),
     );
     return base.copyWith(
       scaffoldBackgroundColor: background,
-      textTheme: AppTypography.apply(base.textTheme),
-      appBarTheme: base.appBarTheme.copyWith(
-        backgroundColor: background,
-        foregroundColor: scheme.onSurface,
-        elevation: 0,
-        titleTextStyle: AppTypography.apply(base.textTheme).titleLarge?.copyWith(color: scheme.onSurface),
+      textTheme: text,
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      iconTheme: base.iconTheme.copyWith(color: scheme.primary, size: 24),
+      cardTheme: base.cardTheme.copyWith(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 1,
+        shadowColor: scheme.shadow.withValues(alpha: 0.12),
+        margin: EdgeInsets.zero,
+        shape: shape.copyWith(side: BorderSide(color: scheme.outlineVariant)),
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(
+        color: scheme.surface,
+        shape: shape,
+        textStyle: text.bodyLarge,
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: target,
+          foregroundColor: scheme.primary,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: target,
+          shape: shape,
+          textStyle: text.labelLarge,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screen,
+            vertical: AppSpacing.small,
+          ),
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(AppSpacing.touchTarget, AppSpacing.touchTarget),
+          minimumSize: target,
           shape: shape,
+          textStyle: text.labelLarge,
         ),
       ),
     );
