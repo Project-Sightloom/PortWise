@@ -1,5 +1,7 @@
 # PortWise
 
+**Planning stage.** The features below describe the intended app.
+
 PortWise helps seafarers decide where they can go during shore leave, what it will cost and when they need to head back. It covers ports worldwide and supports multiple languages. Singapore is an example, not a coverage limit.
 
 ## Product decisions
@@ -39,11 +41,23 @@ Show photos, reviews, opening hours, ticket prices in local currency and USD, of
 
 Filter by budget, free entry, open now, walking distance, radius, sailor recommendations, recent verification, short visits and offline availability. Allow offline saving and suggested edits.
 
+Offer guest browsing, language selection, right-to-left layouts and offline language packs. Cover commercial terminals, anchorages, fishing harbours and marinas. Include local SIMs, Wi-Fi, ATMs, currency exchange, shuttle schedules and official immigration guidance. Offer USD 5, 10 and 20 price filters and 5, 10, 25 and 50 km radii.
+
+## Weather and currency
+
+Show local hourly and seven-day forecasts, weather at arrival and during shore leave, wind, visibility, waves, swell, currents, tide stations and official alerts where available. Distinguish offshore estimates from harbour observations. Show units, source, validity and cache age. Direct sailors to official maritime safety information for navigation.
+
+Show the local value of USD 1, a two-way calculator and optional home currency. Cache timestamped rates centrally and on device. Flag stale data and distinguish indicative rates from exchange-counter prices.
+
+## Community updates
+
+Put Add information, Suggest an edit, Report an issue and Still accurate? on each port page. Accept missing terminals, permitted photos and offline drafts with optional sync. Require a free account to submit and allow a hidden public identity. Track pending, verified, recent, outdated and disputed reports. Provide moderation, spam controls, history and rollback. Keep sensitive vessel and restricted access details out of public posts. Review safety-critical changes against official sources regardless of votes or contributor badges.
+
 ## Emergency help
 
 - Organize contacts by country and port for police, fire, ambulance, coast guard, maritime rescue coordination centres, port security, hospitals, consulates, ITF inspectors, welfare and mental health services.
 - Support private ship, agent and personal contacts, a private medical card, hospital directions, multilingual messages, lost passport guidance and missed ship assistance.
-- Offer a dialer, GPS coordinates and user-controlled location sharing. Explain when calls or messages require connectivity.
+- Confirm the current jurisdiction separately from the selected destination. Show GPS accuracy and time, allow manual location selection and encrypt optional medical records on device. Offer a dialer, GPS coordinates and user-controlled location sharing. Explain when calls or messages require connectivity.
 - Cache verified contacts with their source and review date. Community edits require official verification before publication. Never invent missing numbers.
 - Protect sensitive records and keep personal locations and itineraries private by default.
 
@@ -51,4 +65,4 @@ Filter by budget, free entry, open now, walking distance, radius, sailor recomme
 
 Evaluate MapLibre with OpenStreetMap data, PMTiles for offline maps, Valhalla or OSRM for routing, and Wikidata or Wikivoyage for destination information. Prefer official sources for tickets, restrictions and emergency contacts. Check licences, attribution, offline redistribution, update frequency and hosting costs before integration.
 
-See [notes.md](notes.md) for progress and verification gaps.
+See [research.md](research.md) for sources and [notes.md](notes.md) for progress and verification gaps.
