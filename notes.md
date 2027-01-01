@@ -1,0 +1,34 @@
+# PortWise development notes
+
+## 1 January 2027 · Planning
+
+Read this log before editing. Keep feature requirements in [project.md](project.md) and record decisions, completed work, test results and blockers here. Use lowercase filenames consistently.
+
+### Completed
+
+- [x] Reviewed the shared planning conversation and checked the repository for existing instructions and project notes.
+- [x] Recorded the approved Android and website scope, package name, free access, worldwide coverage and multilingual requirements.
+- [x] Verified that the committed project.md matches the intended text on main.
+
+This update covers documentation only. No application build, backend setup, installation or production change was performed.
+
+### Decisions
+
+- Start with a rule-based trip planner to avoid a paid AI dependency.
+- Keep ship and local time visible together because the return deadline may use a different clock.
+- Keep emergency information available without an account. Separate official contact verification from community suggestions.
+
+### Proposed development checklist
+
+- [ ] Check package availability and trademark clearance. Confirm the Android minimum version and initial languages.
+- [ ] Review data licences, attribution, offline permissions, hosting limits and costs. Record selected tools, versions and security checks before installing.
+- [ ] Define the port, terminal, place and emergency contact records. Include source, verification date and offline freshness.
+- [ ] Build a first complete flow from port search to saved itinerary and return reminder. Use clearly labelled test data.
+- [ ] Test the planner with different ship and local times, midnight crossings, last shuttles, missing schedules, insufficient time and offline restarts.
+- [ ] Verify emergency numbers against official sources for each covered location. Test login-free access, denied GPS permission and no network without calling live emergency services.
+- [ ] Test private sharing, access controls, community moderation, translations, screen readers and large text on Android and web.
+- [ ] Review privacy, security, accessibility and store requirements before release.
+
+### Open risks
+
+Worldwide coverage, live prices and emergency contacts remain unverified. Free access for sailors does not guarantee zero hosting costs. No release is scheduled.
