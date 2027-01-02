@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/section_card.dart';
+
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
@@ -31,38 +32,78 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  late bool _unlocked = widget.factor.passed;
+  // A restored account must still prove the second factor on console entry.
+  bool _unlocked = false;
+  int _section = 0;
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: AppSpacing.screen);
+    final l = AppLocalizations.of(context);
+    final sections = <(IconData, String, Widget)>[
+      if (widget.roles.contains('moderator')) ...[
+        (
+          Icons.flag_outlined,
+          l.adminReports,
+          ReportsQueue(server: widget.server),
+        ),
+        (
+          Icons.block,
+          l.adminRestricted,
+          RestrictionsList(server: widget.server),
+        ),
+      ],
+      if (widget.roles.contains('verifier'))
+        (
+          Icons.verified_user_outlined,
+          l.adminVerifications,
+          VerificationQueue(server: widget.server),
+        ),
+      if (widget.roles.contains('owner')) ...[
+        (
+          Icons.manage_accounts_outlined,
+          l.adminRoles,
+          RoleManager(server: widget.server),
+        ),
+        (Icons.history, l.adminAudit, AuditList(server: widget.server)),
+      ],
+    ];
     return Scaffold(
       body: ReadingBody(
         title: AppLocalizations.of(context).adminTitle,
         actions: const [SosButton()],
         child: !_unlocked
-            ? SecondFactorForm(
-                factor: widget.factor,
-                onPassed: () => setState(() => _unlocked = true),
+            ? SectionCard(
+                children: [
+                  const Icon(Icons.lock_outline, size: 32),
+                  SecondFactorForm(
+                    factor: widget.factor,
+                    onPassed: () {
+                      if (mounted && widget.factor.passed) {
+                        setState(() => _unlocked = true);
+                      }
+                    },
+                  ),
+                ],
               )
+            : sections.isEmpty
+            ? Text(l.serverUnavailable)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.roles.contains('moderator')) ...[
-                    ReportsQueue(server: widget.server),
-                    gap,
-                    RestrictionsList(server: widget.server),
-                    gap,
-                  ],
-                  if (widget.roles.contains('verifier')) ...[
-                    VerificationQueue(server: widget.server),
-                    gap,
-                  ],
-                  if (widget.roles.contains('owner')) ...[
-                    RoleManager(server: widget.server),
-                    gap,
-                    AuditList(server: widget.server),
-                  ],
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final (index, section) in sections.indexed)
+                        ChoiceChip(
+                          avatar: Icon(section.$1, size: 18),
+                          label: Text(section.$2),
+                          selected: _section == index,
+                          onSelected: (_) => setState(() => _section = index),
+                        ),
+                    ],
+                  ),
+                  SectionCard(children: [sections[_section].$3]),
                 ],
               ),
       ),

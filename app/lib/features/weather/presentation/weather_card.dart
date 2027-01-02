@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/data_credit.dart';
-import '../../../shared/widgets/data_missing.dart';
+import '../../../shared/widgets/port_reading.dart';
 import '../../../shared/widgets/live_builder.dart';
 import '../../ports/domain/port.dart';
 import '../data/weather_data.dart';
@@ -44,7 +42,7 @@ class WeatherCard extends StatelessWidget {
         );
         // An old forecast that has run out says nothing about now.
         if (hours.isEmpty) {
-          return DataMissing(
+          return PortReading(
             title: labels.wxTitle,
             state: state.busy ? state : const LiveState(failed: true),
             onRetry: refresh,
@@ -52,52 +50,34 @@ class WeatherCard extends StatelessWidget {
         }
         final current = hours.first;
         final day = WeatherSummary.of(hours);
-        final text = Theme.of(context).textTheme;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.screen),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(labels.wxTitle, style: text.titleSmall),
-                ),
-                const SizedBox(height: AppSpacing.small),
-                Row(
-                  children: [
-                    ExcludeSemantics(child: Icon(skyIcon(current.sky))),
-                    const SizedBox(width: AppSpacing.small),
-                    Expanded(
-                      child: Text(
-                        '${degrees(current.temperature)} · '
-                        '${skyLabel(labels, current.sky)}',
-                        style: text.titleLarge,
-                      ),
-                    ),
-                  ],
-                ),
-                if (current.wind case final wind?)
-                  Text(windLabel(labels, wind, current.windFrom)),
-                if (day!.rainChance case final chance?)
-                  Text(labels.wxRain24('${chance.round()}')),
-                WeatherWarnings(summary: day),
-                TextButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRouter.weather,
-                    arguments: port,
+        return PortReading(
+          title: labels.wxTitle,
+          state: state,
+          onRetry: refresh,
+          onOpen: () =>
+              Navigator.pushNamed(context, AppRouter.weather, arguments: port),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    skyIcon(current.sky),
+                    semanticLabel: skyLabel(labels, current.sky),
                   ),
-                  child: Text(labels.wxMore),
-                ),
-                DataCredit(
-                  reading: state.reading!,
-                  stale: state.stale,
-                  busy: state.busy,
-                  onRefresh: refresh,
-                ),
-              ],
-            ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      degrees(current.temperature),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+              if (current.wind case final wind?)
+                Text(windLabel(labels, wind, current.windFrom)),
+              WeatherWarnings(summary: day!),
+            ],
           ),
         );
       },

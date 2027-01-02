@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
@@ -7,17 +6,16 @@ import '../../../core/storage/text_store.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
-import '../../../shared/widgets/sos_button.dart';
-import '../../../shared/widgets/theme_cord.dart';
-import '../../../shared/widgets/theme_selector.dart';
 import '../../account/account_controller.dart';
 import '../../account/presentation/account_entry.dart';
 import '../../ports/presentation/port_choice.dart';
+import '../../ports/presentation/upcoming_ports.dart';
 import '../../trip/presentation/active_trip_card.dart';
 import '../data/empty_port_local_store.dart';
 import '../data/port_repository.dart';
 import '../data/sample_port_local_store.dart';
 import '../domain/port_summary.dart';
+import '../../ports/presentation/port_scope.dart';
 import 'chosen_port_panel.dart';
 import 'harbour_heading.dart';
 import 'home_greeting.dart';
@@ -28,17 +26,15 @@ import 'sync_status.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
-    this.showSettings = false,
     this.account,
     this.sessionOnly = false,
     this.homeCurrency,
     this.repository = const PortRepository(EmptyPortLocalStore()),
     this.clock = DateTime.now,
-    this.allowSample = kDebugMode,
+    this.allowSample = false,
   });
 
   final PortRepository repository;
-  final bool showSettings;
   final AccountController? account;
   final bool sessionOnly;
 
@@ -57,7 +53,16 @@ class _HomeScreenState extends State<HomeScreen> {
   late PortRepository _repository = widget.repository;
   late Future<LocalReadResult<PortSummary>> _port;
   late DateTime _checkedAt;
-  final _choice = PortChoice(PreferencesTextStore(PortChoice.key));
+  final _upcoming = UpcomingPorts(PreferencesTextStore(UpcomingPorts.key));
+  PortChoice? _standalone;
+  late PortChoice _choice;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _choice =
+        PortScope.of(context) ??
+        (_standalone ??= PortChoice(PreferencesTextStore(PortChoice.key)));
+  }
 
   @override
   void initState() {
@@ -67,7 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _choice.dispose();
+    _standalone?.dispose();
+    _upcoming.dispose();
     super.dispose();
   }
 
@@ -95,34 +101,24 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: ReadingBody(
         title: labels.appName,
-        leading: ExcludeSemantics(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppSpacing.small),
-            child: Image.asset('assets/branding/portwise.png', width: 32),
-          ),
-        ),
-        actions: [
-          const SosButton(),
-          IconButton(
-            tooltip: labels.helpSupport,
-            icon: const Icon(Icons.help_outline),
-            onPressed: () => Navigator.pushNamed(context, AppRouter.help),
-          ),
-          const ThemeCord(child: ThemeSelector()),
-          if (widget.showSettings)
-            IconButton(
-              tooltip: labels.settings,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRouter.settingsPage),
-            ),
-        ],
+        deck: true,
+        deckStatus: SyncStatus(checkedAt: _checkedAt, onRefresh: _retry),
         intro: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HomeGreeting(clock: widget.clock),
-            SyncStatus(checkedAt: _checkedAt, onRefresh: _retry),
-            const HarbourHeading(),
+            ListenableBuilder(
+              listenable: Listenable.merge([_choice, widget.account]),
+              builder: (context, _) => HarbourHeading(
+                greeting: HomeGreeting(
+                  port: _choice.value,
+                  clock: widget.clock,
+                  name: widget.account?.profile?.name,
+                ),
+                clock: widget.clock,
+                port: _choice.value,
+                choose: _choice.loading || _choice.failed ? null : _choosePort,
+              ),
+            ),
             if (widget.account case final account?)
               AccountEntry(account: account, onlyIncomplete: true),
             if (widget.sessionOnly) Text(labels.sessionOnly),
@@ -133,8 +129,10 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ActiveTripCard(clock: widget.clock),
               _portSection(),
+              ActiveTripCard(clock: widget.clock),
+              if (_choice.value != null)
+                UpcomingPortCard(choice: _choice, ports: _upcoming),
             ],
           ),
         ),
@@ -157,7 +155,6 @@ class _HomeScreenState extends State<HomeScreen> {
             port: port,
             clock: widget.clock,
             homeCurrency: widget.homeCurrency ?? 'USD',
-            onChange: _choosePort,
           );
         }
       }

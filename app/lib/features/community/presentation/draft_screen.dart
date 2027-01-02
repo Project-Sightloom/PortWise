@@ -95,10 +95,12 @@ class _DraftScreenState extends State<DraftScreen> {
         title: labels.draftTitle,
         actions: const [SosButton()],
         child: Column(
+          spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!widget.server.signedIn) Text(labels.draftNotPosted),
             DropdownButtonFormField<PostCategory>(
+              itemHeight: null,
               initialValue: _category,
               isExpanded: true,
               decoration: InputDecoration(labelText: labels.draftCategory),

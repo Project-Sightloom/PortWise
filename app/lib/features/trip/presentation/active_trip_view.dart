@@ -1,6 +1,8 @@
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/widgets/section_card.dart';
+
 import '../../../app/router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
@@ -117,39 +119,46 @@ class _ActiveTripViewState extends State<ActiveTripView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (trip.stops.any((stop) => stop.sample)) Text(labels.sampleNotice),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            late
-                ? labels.tripLateWarning
-                : trip.returning || done
-                ? labels.tripLeaveNow
-                : labels.tripNextStop(next?.stop.name ?? ''),
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: late ? theme.colorScheme.error : null,
+        SectionCard(
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                late
+                    ? labels.tripLateWarning
+                    : trip.returning || done
+                    ? labels.tripLeaveNow
+                    : labels.tripNextStop(next?.stop.name ?? ''),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: late ? theme.colorScheme.error : null,
+                ),
+              ),
             ),
-          ),
-        ),
-        Text(
-          '${labels.tripAllAboard}: '
-          '${portDate(context, trip.allAboard, trip.portOffset)} '
-          '${portTime(context, trip.allAboard, trip.portOffset)}',
-        ),
-        Text(
-          labels.tripLeaveBy(
-            portTime(context, leaveBy(trip, plan), trip.portOffset),
-          ),
-        ),
-        Text(
-          labels.tripProgress('${trip.visited.length}', '${trip.stops.length}'),
-        ),
-        if (trip.paused) Text(labels.tripPaused),
-        ReminderControl(
-          on: trip.remind,
-          departure: leaveBy(trip, plan),
-          scheduler: _scheduler,
-          onChanged: controller.setRemind,
-          clock: widget.clock,
+            Text(
+              '${labels.tripAllAboard}: '
+              '${portDate(context, trip.allAboard, trip.portOffset)} '
+              '${portTime(context, trip.allAboard, trip.portOffset)}',
+            ),
+            Text(
+              labels.tripLeaveBy(
+                portTime(context, leaveBy(trip, plan), trip.portOffset),
+              ),
+            ),
+            Text(
+              labels.tripProgress(
+                '${trip.visited.length}',
+                '${trip.stops.length}',
+              ),
+            ),
+            if (trip.paused) Text(labels.tripPaused),
+            ReminderControl(
+              on: trip.remind,
+              departure: leaveBy(trip, plan),
+              scheduler: _scheduler,
+              onChanged: controller.setRemind,
+              clock: widget.clock,
+            ),
+          ],
         ),
         TripWeather(area: tripArea(trip.ship), now: now, until: trip.allAboard),
         gap,
@@ -239,23 +248,27 @@ class _ActiveTripViewState extends State<ActiveTripView> {
               ),
             ),
         gap,
-        ExpensesSection(trip: trip, onRemove: controller.removeExpense),
-        OutlinedButton.icon(
-          onPressed: () => Navigator.pushNamed(
-            context,
-            AppRouter.expense,
-            arguments: controller,
-          ),
-          icon: const Icon(Icons.add),
-          label: Text(labels.expAdd),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pushNamed(
-            context,
-            AppRouter.currency,
-            arguments: ('USD', trip.budgetCurrency),
-          ),
-          child: Text(labels.curOpen),
+        SectionCard(
+          children: [
+            ExpensesSection(trip: trip, onRemove: controller.removeExpense),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pushNamed(
+                context,
+                AppRouter.expense,
+                arguments: controller,
+              ),
+              icon: const Icon(Icons.add),
+              label: Text(labels.expAdd),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pushNamed(
+                context,
+                AppRouter.currency,
+                arguments: ('USD', trip.budgetCurrency),
+              ),
+              child: Text(labels.curOpen),
+            ),
+          ],
         ),
         gap,
         TextButton(onPressed: () => _end(labels), child: Text(labels.tripEnd)),

@@ -26,20 +26,35 @@ class MyTripBar extends StatelessWidget {
           horizontal: AppSpacing.screen,
           vertical: AppSpacing.small,
         ),
-        child: Row(
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  labels.myTrip(count),
-                  style: theme.textTheme.titleSmall,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: labels.clearTrip,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.clear_all),
                 ),
-              ),
+                Flexible(
+                  child: Text(
+                    labels.myTrip(count),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
             ),
-            TextButton(onPressed: onClear, child: Text(labels.clearTrip)),
             if (onPlan != null)
-              FilledButton(onPressed: onPlan, child: Text(labels.tripPlan)),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: theme.colorScheme.secondary,
+                  foregroundColor: theme.colorScheme.onSecondary,
+                ),
+                onPressed: onPlan,
+                child: Text(labels.tripPlan),
+              ),
           ],
         ),
       ),

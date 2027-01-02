@@ -30,6 +30,7 @@ class RoutePlanView extends StatelessWidget {
     final late = plan.spareMinutes < 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
         Text(labels.tripEstimateNote, style: theme.textTheme.bodySmall),
         if (!portOffsetKnown)
@@ -41,6 +42,7 @@ class RoutePlanView extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.screen),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
                 children: [
                   Text(
                     '${index + 1}. ${leg.stop.name}',

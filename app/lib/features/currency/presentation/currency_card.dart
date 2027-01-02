@@ -1,16 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/data_credit.dart';
-import '../../../shared/widgets/data_missing.dart';
+import '../../../shared/widgets/port_reading.dart';
 import '../../../shared/widgets/live_builder.dart';
 import '../data/rate_data.dart';
 import '../domain/rate_table.dart';
-import 'rate_lines.dart';
+import '../../../core/money/money.dart';
 
-/// What a dollar and the home currency are worth at the chosen port.
+/// What the local currency is worth back home.
 class CurrencyCard extends StatelessWidget {
   const CurrencyCard({
     super.key,
@@ -32,54 +30,32 @@ class CurrencyCard extends StatelessWidget {
       builder: (context, state, refresh) {
         final reading = state.reading;
         if (reading == null) {
-          return DataMissing(
+          return PortReading(
             title: labels.curTitle,
             state: state,
             onRetry: refresh,
           );
         }
-        // Where the home currency is used, the dollar is the useful line.
-        final rates = reading.value;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.screen),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    labels.curTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.small),
-                if (rates.has(local))
-                  RateLines(
-                    rates: rates,
-                    from: local == 'USD' ? {home} : {'USD', home},
-                    to: local,
-                  )
-                else
-                  Text(labels.curNoRate),
-                Text(labels.curNote),
-                TextButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRouter.currency,
-                    arguments: (local, home),
-                  ),
-                  child: Text(labels.curOpen),
-                ),
-                DataCredit(
-                  reading: reading,
-                  stale: state.stale,
-                  busy: state.busy,
-                  onRefresh: refresh,
-                ),
-              ],
-            ),
+        final from = local == home && local != 'USD' ? 'USD' : local;
+        final quote = from == home
+            ? null
+            : sampleRate(reading.value, from, home);
+        return PortReading(
+          title: labels.curTitle,
+          state: state,
+          onRetry: refresh,
+          onOpen: () => Navigator.pushNamed(
+            context,
+            AppRouter.currency,
+            arguments: (local, home),
           ),
+          child: quote == null
+              ? Text(from == home ? home : labels.curNoRate)
+              : Text(
+                  '${formatAmount(quote.from, from)} ≈ ${formatAmount(quote.to, home)}',
+                  textDirection: TextDirection.ltr,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
         );
       },
     );

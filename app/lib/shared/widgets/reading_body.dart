@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
+import 'deck_header.dart';
 
 /// Pins actions while keeping long titles and content free to wrap and scroll.
 class ReadingBody extends StatelessWidget {
@@ -11,6 +12,9 @@ class ReadingBody extends StatelessWidget {
     this.actions = const [],
     this.intro,
     this.leading,
+    this.deck = false,
+    this.deckStatus,
+    this.titleAction,
   });
 
   final String title;
@@ -19,6 +23,9 @@ class ReadingBody extends StatelessWidget {
 
   /// A small mark before the title, such as the app logo.
   final Widget? leading;
+  final bool deck;
+  final Widget? deckStatus;
+  final Widget? titleAction;
   final List<Widget> actions;
 
   @override
@@ -47,7 +54,9 @@ class ReadingBody extends StatelessWidget {
           final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
           // Four actions leave too little room for the title on most phones.
           final roomNeeded = actions.length > 3 ? 440 : 360;
-          final separateTitle = bounds.maxWidth < roomNeeded * scale;
+          final separateTitle = deck
+              ? deckStatus == null
+              : bounds.maxWidth < roomNeeded * scale || title.length > 22;
           final split =
               intro != null &&
               bounds.maxWidth >= AppSpacing.medium &&
@@ -67,47 +76,63 @@ class ReadingBody extends StatelessWidget {
               child: CustomScrollView(
                 slivers: [
                   PinnedHeaderSliver(
-                    child: ColoredBox(
-                      color: theme.scaffoldBackgroundColor,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.screen,
-                          vertical: AppSpacing.small,
-                        ),
-                        child: Row(
-                          children: [
-                            if (back) const BackButton(),
-                            Expanded(
-                              child: separateTitle
-                                  ? const SizedBox.shrink()
-                                  : heading,
-                            ),
-                            if (actions.isNotEmpty)
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: actionWidth > 0 ? actionWidth : 0,
-                                ),
-                                child: Wrap(
-                                  alignment: WrapAlignment.end,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: AppSpacing.small,
-                                  children: actions,
-                                ),
+                    child: deck
+                        ? DeckHeader(status: deckStatus)
+                        : ColoredBox(
+                            color: theme.scaffoldBackgroundColor,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.screen,
+                                vertical: AppSpacing.small,
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
+                              child: Row(
+                                children: [
+                                  if (back) const BackButton(),
+                                  Expanded(
+                                    child: separateTitle
+                                        ? const SizedBox.shrink()
+                                        : heading,
+                                  ),
+                                  if (actions.isNotEmpty)
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: actionWidth > 0
+                                            ? actionWidth
+                                            : 0,
+                                      ),
+                                      child: Wrap(
+                                        alignment: WrapAlignment.end,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: AppSpacing.small,
+                                        children: actions,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.all(AppSpacing.screen),
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 20),
                     sliver: SliverToBoxAdapter(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (separateTitle) ...[
-                            heading,
-                            const SizedBox(height: AppSpacing.section),
+                            if (titleAction == null)
+                              heading
+                            else
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [heading, titleAction!],
+                              ),
+                            SizedBox(
+                              height: titleAction == null
+                                  ? AppSpacing.section
+                                  : 4,
+                            ),
                           ],
                           if (split)
                             Row(

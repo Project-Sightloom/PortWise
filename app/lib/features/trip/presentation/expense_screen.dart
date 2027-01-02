@@ -81,6 +81,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         title: labels.expAdd,
         actions: const [SosButton()],
         child: Column(
+          spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
@@ -94,6 +95,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
               onChanged: (value) => setState(() => _amount = value),
             ),
             DropdownButtonFormField<String>(
+              isExpanded: true,
+              itemHeight: null,
               initialValue: _currency,
               decoration: InputDecoration(labelText: labels.tripCurrency),
               items: [
@@ -104,6 +107,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                   setState(() => _currency = value ?? _currency),
             ),
             DropdownButtonFormField<ExpenseCategory>(
+              isExpanded: true,
+              itemHeight: null,
               initialValue: _category,
               decoration: InputDecoration(labelText: labels.expCategory),
               items: [
@@ -122,6 +127,8 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             ),
             if (group) ...[
               DropdownButtonFormField<String>(
+                isExpanded: true,
+                itemHeight: null,
                 initialValue: _payer,
                 decoration: InputDecoration(labelText: labels.expPaidBy),
                 items: [

@@ -59,7 +59,6 @@ class _LaunchGateState extends State<LaunchGate> {
         LaunchStep.welcome => WelcomeScreen(flow: flow),
         LaunchStep.home => MainShell(
           home: HomeScreen(
-            showSettings: true,
             account: widget.account,
             sessionOnly: flow.sessionOnly,
             homeCurrency: flow.preferences.currency,

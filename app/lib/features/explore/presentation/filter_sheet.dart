@@ -9,8 +9,9 @@ import 'place_labels.dart';
 
 /// Every filter except category. Returns the new query when applied.
 class FilterSheet extends StatefulWidget {
-  const FilterSheet({super.key, required this.query});
+  const FilterSheet({super.key, required this.places, required this.query});
 
+  final List<Place> places;
   final PlaceQuery query;
 
   @override
@@ -94,6 +95,9 @@ class _FilterSheetState extends State<FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
+    final places = widget.places;
+    final price = places.any((p) => p.priceUsd != null);
+    final popular = places.any((p) => p.popularity != null);
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         left: AppSpacing.screen,
@@ -103,29 +107,37 @@ class _FilterSheetState extends State<FilterSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _heading(labels.sortBy),
-          Wrap(
-            spacing: AppSpacing.small,
-            children: [
-              for (final sort in PlaceSort.values)
-                ChoiceChip(
-                  label: Text(sortLabel(labels, sort)),
-                  selected: _sort == sort,
-                  onSelected: (_) => setState(() => _sort = sort),
-                ),
-            ],
-          ),
-          _heading(labels.budget),
-          NumberChoice(
-            key: ValueKey('price$_resets'),
-            value: _price,
-            presets: const [0, 5, 10, 20],
-            anyLabel: labels.anyChoice,
-            presetLabel: (usd) =>
-                usd == 0 ? labels.priceFree : labels.upToUsd('$usd'),
-            customLabel: labels.customUsd,
-            onChanged: (value) => setState(() => _price = value),
-          ),
+          if (price || popular) ...[
+            _heading(labels.sortBy),
+            Wrap(
+              spacing: AppSpacing.small,
+              children: [
+                for (final sort in [
+                  PlaceSort.nearest,
+                  if (price) PlaceSort.cheapest,
+                  if (popular) PlaceSort.popular,
+                ])
+                  ChoiceChip(
+                    label: Text(sortLabel(labels, sort)),
+                    selected: _sort == sort,
+                    onSelected: (_) => setState(() => _sort = sort),
+                  ),
+              ],
+            ),
+          ],
+          if (price) ...[
+            _heading(labels.budget),
+            NumberChoice(
+              key: ValueKey('price$_resets'),
+              value: _price,
+              presets: const [0, 5, 10, 20],
+              anyLabel: labels.anyChoice,
+              presetLabel: (usd) =>
+                  usd == 0 ? labels.priceFree : labels.upToUsd('$usd'),
+              customLabel: labels.customUsd,
+              onChanged: (value) => setState(() => _price = value),
+            ),
+          ],
           _heading(labels.distanceHeading),
           NumberChoice(
             key: ValueKey('km$_resets'),
@@ -136,54 +148,63 @@ class _FilterSheetState extends State<FilterSheet> {
             customLabel: labels.customKm,
             onChanged: (value) => setState(() => _km = value),
           ),
-          _heading(labels.openingHours),
-          _switch(labels.openNow, _openNow, (on) {
-            _openNow = on;
-            if (on) _openAt = null;
-          }),
-          OutlinedButton(
-            onPressed: _pickTime,
-            child: Text(
-              _openAt == null
-                  ? labels.openAtChoose
-                  : labels.openAtTime(clockLabel(context, _openAt!)),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          _heading(labels.travelBy),
-          Wrap(
-            spacing: AppSpacing.small,
-            children: [
-              ChoiceChip(
-                label: Text(labels.anyChoice),
-                selected: _mode == null,
-                onSelected: (_) => setState(() => _mode = null),
+          if (places.any((p) => p.opensAt != null && p.closesAt != null)) ...[
+            _heading(labels.openingHours),
+            _switch(labels.openNow, _openNow, (on) {
+              _openNow = on;
+              if (on) _openAt = null;
+            }),
+            OutlinedButton(
+              onPressed: _pickTime,
+              child: Text(
+                _openAt == null
+                    ? labels.openAtChoose
+                    : labels.openAtTime(clockLabel(context, _openAt!)),
+                textAlign: TextAlign.center,
               ),
-              for (final mode in TravelMode.values)
+            ),
+          ],
+          if (places.any((p) => p.travelMinutes.isNotEmpty)) ...[
+            _heading(labels.travelBy),
+            Wrap(
+              spacing: AppSpacing.small,
+              children: [
                 ChoiceChip(
-                  label: Text(travelLabel(labels, mode)),
-                  selected: _mode == mode,
-                  onSelected: (_) => setState(() => _mode = mode),
+                  label: Text(labels.anyChoice),
+                  selected: _mode == null,
+                  onSelected: (_) => setState(() => _mode = null),
                 ),
-            ],
-          ),
-          _heading(labels.visitTime),
-          NumberChoice(
-            key: ValueKey('visit$_resets'),
-            value: _visit,
-            presets: const [30, 60, 120],
-            anyLabel: labels.anyChoice,
-            presetLabel: (minutes) => labels.upToMinutes('$minutes'),
-            customLabel: labels.customMinutes,
-            onChanged: (value) => setState(() => _visit = value),
-          ),
-          _switch(
-            labels.sailorRecommended,
-            _recommended,
-            (on) => _recommended = on,
-          ),
-          _switch(labels.recentlyVerified, _recent, (on) => _recent = on),
-          _switch(labels.availableOffline, _offline, (on) => _offline = on),
+                for (final mode in TravelMode.values)
+                  ChoiceChip(
+                    label: Text(travelLabel(labels, mode)),
+                    selected: _mode == mode,
+                    onSelected: (_) => setState(() => _mode = mode),
+                  ),
+              ],
+            ),
+          ],
+          if (places.any((p) => p.visitMinutes != null)) ...[
+            _heading(labels.visitTime),
+            NumberChoice(
+              key: ValueKey('visit$_resets'),
+              value: _visit,
+              presets: const [30, 60, 120],
+              anyLabel: labels.anyChoice,
+              presetLabel: (minutes) => labels.upToMinutes('$minutes'),
+              customLabel: labels.customMinutes,
+              onChanged: (value) => setState(() => _visit = value),
+            ),
+          ],
+          if (places.any((p) => p.recommended))
+            _switch(
+              labels.sailorRecommended,
+              _recommended,
+              (on) => _recommended = on,
+            ),
+          if (places.any((p) => p.verifiedOn != null))
+            _switch(labels.recentlyVerified, _recent, (on) => _recent = on),
+          if (places.any((p) => !p.offline))
+            _switch(labels.availableOffline, _offline, (on) => _offline = on),
           _switch(labels.savedOnly, _saved, (on) => _saved = on),
           const SizedBox(height: AppSpacing.section),
           FilledButton(onPressed: _apply, child: Text(labels.applyFilters)),

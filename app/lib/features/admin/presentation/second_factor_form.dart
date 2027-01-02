@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -18,9 +19,10 @@ class SecondFactorForm extends StatefulWidget {
 }
 
 class _SecondFactorFormState extends State<SecondFactorForm> {
-  late final _prepared = widget.factor.prepare();
+  late var _prepared = widget.factor.prepare();
   final _code = TextEditingController();
   bool _wrong = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -29,11 +31,22 @@ class _SecondFactorFormState extends State<SecondFactorForm> {
   }
 
   Future<void> _verify(String factor) async {
+    if (_busy) return;
+    if (_code.text.trim().length != 6) {
+      setState(() => _wrong = true);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _wrong = false;
+    });
     try {
       await widget.factor.verify(factor, _code.text.trim());
-      widget.onPassed();
+      if (mounted) widget.onPassed();
     } catch (_) {
       if (mounted) setState(() => _wrong = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -43,12 +56,24 @@ class _SecondFactorFormState extends State<SecondFactorForm> {
     return FutureBuilder(
       future: _prepared,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Text(labels.serverUnavailable);
+        if (snapshot.hasError) {
+          return Column(
+            children: [
+              Text(labels.serverUnavailable),
+              OutlinedButton(
+                onPressed: () =>
+                    setState(() => _prepared = widget.factor.prepare()),
+                child: Text(labels.retry),
+              ),
+            ],
+          );
+        }
         final prepared = snapshot.data;
         if (prepared == null) {
           return const Center(child: CircularProgressIndicator());
         }
         return Column(
+          spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(labels.adminCodeNeeded),
@@ -58,6 +83,10 @@ class _SecondFactorFormState extends State<SecondFactorForm> {
             ],
             TextField(
               controller: _code,
+              enabled: !_busy,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textDirection: TextDirection.ltr,
+              onSubmitted: (_) => _verify(prepared.factor),
               keyboardType: TextInputType.number,
               maxLength: 6,
               decoration: InputDecoration(
@@ -66,7 +95,7 @@ class _SecondFactorFormState extends State<SecondFactorForm> {
               ),
             ),
             FilledButton(
-              onPressed: () => _verify(prepared.factor),
+              onPressed: _busy ? null : () => _verify(prepared.factor),
               child: Text(labels.adminUnlock),
             ),
           ],

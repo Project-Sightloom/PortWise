@@ -15,6 +15,8 @@ import '../../trip/data/trip_store.dart';
 import '../../trip/presentation/active_trip_scope.dart';
 import '../../trip/presentation/plan_screen.dart';
 import '../../trip/presentation/trip_controller.dart';
+import '../../ports/presentation/port_choice.dart';
+import '../../ports/presentation/port_scope.dart';
 import 'curved_dock.dart';
 import 'dock_item.dart';
 
@@ -41,6 +43,7 @@ class _MainShellState extends State<MainShell> {
     saved: PlaceList(PlaceIdPreferences(PlaceIdPreferences.saved)),
   );
 
+  final _port = PortChoice(PreferencesTextStore(PortChoice.key));
   final _trips = TripController(TripPreferences());
   final _savedPosts = PlaceList(PlaceIdPreferences('community.saved'));
   final _drafts = DraftController(PreferencesTextStore(DraftController.key));
@@ -50,6 +53,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    _port.dispose();
     _trips.dispose();
     _savedPosts.dispose();
     _drafts.dispose();
@@ -64,8 +68,8 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
     final items = [
-      DockItem(labels.navPlan, Icons.event_note_outlined),
-      DockItem(labels.navCommunity, Icons.forum_outlined),
+      DockItem(labels.navPlan, Icons.route_outlined),
+      DockItem(labels.navCommunity, Icons.groups_outlined),
       DockItem(labels.navHome, Icons.home_outlined),
       DockItem(labels.navExplore, Icons.explore_outlined),
       DockItem(labels.navSaved, Icons.bookmark_border),
@@ -79,35 +83,42 @@ class _MainShellState extends State<MainShell> {
       child: Scaffold(
         // Home and Explore stay alive. The others are rebuilt on each visit;
         // what they keep lives in the controllers above.
-        body: IndexedStack(
-          index: switch (_selected) {
-            _home => 0,
-            _explore => 1,
-            _ => 2,
-          },
-          children: [
-            ActiveTripScope(
-              controller: _trips,
-              onOpen: () => _select(_plan),
-              child: widget.home,
-            ),
-            ExploreScreen(picks: _picks, onPlan: () => _select(_plan)),
-            switch (_selected) {
-              _plan => PlanScreen(controller: _trips, picks: _picks),
-              _community => CommunityScreen(
-                savedPosts: _savedPosts,
-                drafts: _drafts,
-              ),
-              _home || _explore => const SizedBox.shrink(),
-              _ => SavedScreen(
-                picks: _picks,
-                savedPosts: _savedPosts,
-                collections: _collections,
-                trips: _trips,
-                loadPosts: const CommunityServer().feed,
-              ),
+        body: PortScope(
+          choice: _port,
+          child: IndexedStack(
+            index: switch (_selected) {
+              _home => 0,
+              _explore => 1,
+              _ => 2,
             },
-          ],
+            children: [
+              ActiveTripScope(
+                controller: _trips,
+                onOpen: () => _select(_plan),
+                child: widget.home,
+              ),
+              ExploreScreen(
+                visible: _selected == _explore,
+                picks: _picks,
+                onPlan: () => _select(_plan),
+              ),
+              switch (_selected) {
+                _plan => PlanScreen(controller: _trips, picks: _picks),
+                _community => CommunityScreen(
+                  savedPosts: _savedPosts,
+                  drafts: _drafts,
+                ),
+                _home || _explore => const SizedBox.shrink(),
+                _ => SavedScreen(
+                  picks: _picks,
+                  savedPosts: _savedPosts,
+                  collections: _collections,
+                  trips: _trips,
+                  loadPosts: const CommunityServer().feed,
+                ),
+              },
+            ],
+          ),
         ),
         bottomNavigationBar: CurvedDock(
           items: items,

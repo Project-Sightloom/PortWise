@@ -116,13 +116,15 @@ abstract final class AppRouter {
         screen = CurrencyScreen(from: arguments.$1, to: arguments.$2);
       case tripSetup:
         final arguments = settings.arguments;
-        if (arguments is! (TripController, ExplorePicks, List<Place>)) {
+        if (arguments
+            is! (TripController, ExplorePicks, List<Place>, PortChoice?)) {
           return null;
         }
         screen = TripSetupScreen(
           controller: arguments.$1,
           picks: arguments.$2,
           places: arguments.$3,
+          port: arguments.$4,
         );
       case startMap:
         final arguments = settings.arguments;

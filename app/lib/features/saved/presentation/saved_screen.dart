@@ -1,11 +1,9 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
-import '../../../shared/widgets/sos_button.dart';
 import '../../../shared/widgets/stored_failure.dart';
 import '../../community/data/post_loader.dart';
 import '../../community/data/sample_posts.dart';
@@ -31,9 +29,9 @@ class SavedScreen extends StatefulWidget {
     required this.savedPosts,
     required this.collections,
     required this.trips,
-    this.loadPlaces = noVerifiedPlaces,
+    this.loadPlaces = loadPlacesDirectory,
     this.loadPosts = noCommunityPosts,
-    this.allowSample = kDebugMode,
+    this.allowSample = false,
   });
 
   final ExplorePicks picks;
@@ -53,6 +51,9 @@ class _SavedScreenState extends State<SavedScreen> {
   List<Place> _places = const [];
   List<Post> _posts = const [];
   String _text = '';
+  bool _loadingPlaces = true;
+  bool _loadingPosts = true;
+  bool _failed = false;
 
   /// The group being shown, or null for everything.
   String? _collection;
@@ -64,19 +65,35 @@ class _SavedScreenState extends State<SavedScreen> {
   }
 
   Future<void> _load() async {
-    var places = const <Place>[];
-    var posts = const <Post>[];
-    try {
-      places = await widget.loadPlaces();
-      posts = await widget.loadPosts();
-    } catch (_) {
-      // Whatever loaded is shown; missing items are counted below.
+    if (!_loadingPlaces && !_loadingPosts) {
+      setState(() {
+        _loadingPlaces = _loadingPosts = true;
+        _failed = false;
+      });
     }
-    if (!mounted) return;
-    setState(() {
-      _places = [...places, if (widget.allowSample) ...samplePlaces];
-      _posts = [...posts, if (widget.allowSample) ...samplePosts];
-    });
+    await Future.wait([_loadPlaces(), _loadPosts()]);
+  }
+
+  Future<void> _loadPlaces() async {
+    try {
+      final data = await widget.loadPlaces();
+      if (mounted) _places = [...data, if (widget.allowSample) ...samplePlaces];
+    } catch (_) {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _loadingPlaces = false);
+    }
+  }
+
+  Future<void> _loadPosts() async {
+    try {
+      final data = await widget.loadPosts();
+      if (mounted) _posts = [...data, if (widget.allowSample) ...samplePosts];
+    } catch (_) {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _loadingPosts = false);
+    }
   }
 
   @override
@@ -98,7 +115,12 @@ class _SavedScreenState extends State<SavedScreen> {
         ]),
         builder: (context, _) => ReadingBody(
           title: labels.navSaved,
-          actions: const [SosButton()],
+          titleAction: IconButton(
+            tooltip: labels.refreshData,
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadingPlaces || _loadingPosts ? null : _load,
+          ),
+          deck: true,
           child: _library(labels),
         ),
       ),
@@ -138,6 +160,7 @@ class _SavedScreenState extends State<SavedScreen> {
     );
 
     return Column(
+      spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
@@ -185,7 +208,10 @@ class _SavedScreenState extends State<SavedScreen> {
             posts.any((post) => post.sample))
           Text(labels.sampleNotice),
         heading(labels.savedPlaces),
-        if (places.isEmpty) Text(labels.savedNone),
+        if (_loadingPlaces)
+          Text(labels.dataLoading)
+        else if (places.isEmpty)
+          Text(labels.savedNone),
         for (final place in places)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -203,7 +229,10 @@ class _SavedScreenState extends State<SavedScreen> {
             ),
           ),
         heading(labels.savedPosts),
-        if (posts.isEmpty) Text(labels.savedNone),
+        if (_loadingPosts)
+          Text(labels.dataLoading)
+        else if (posts.isEmpty)
+          Text(labels.savedNone),
         for (final post in posts)
           PostCard(
             key: ValueKey(post.id),
@@ -215,7 +244,15 @@ class _SavedScreenState extends State<SavedScreen> {
               id: post.id,
             ),
           ),
-        if (unavailable > 0) Text(labels.savedUnavailable('$unavailable')),
+        if (!_loadingPlaces && !_loadingPosts) ...[
+          if (unavailable > 0) Text(labels.savedUnavailable('$unavailable')),
+          if (_failed)
+            OutlinedButton.icon(
+              onPressed: _load,
+              icon: const Icon(Icons.cloud_off_outlined),
+              label: Text(labels.tryAgain),
+            ),
+        ],
         if (widget.trips.history.isNotEmpty) ...[
           heading(labels.tripHistory),
           for (final trip in widget.trips.history)

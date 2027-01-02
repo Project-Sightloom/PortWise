@@ -1,112 +1,145 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/minute_ticker.dart';
+import '../../ports/domain/port.dart';
+import '../domain/port_time.dart';
+import 'clock_text.dart';
 
-/// Original vector artwork. No image download, decoding or animation loop.
+/// Reuses the owner's harbour artwork, cropping the launch lettering.
 class HarbourHeading extends StatelessWidget {
-  const HarbourHeading({super.key});
-
+  const HarbourHeading({
+    super.key,
+    required this.greeting,
+    required this.clock,
+    required this.port,
+    required this.choose,
+  });
+  final Widget greeting;
+  final DateTime Function() clock;
+  final Port? port;
+  final VoidCallback? choose;
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (MediaQuery.sizeOf(context).height >= 480) ...[
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: AspectRatio(
-              aspectRatio: 3,
-              child: CustomPaint(painter: _HarbourPainter(theme.colorScheme)),
+    final selected = port;
+    final type = theme.textTheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/splash/portwise-splash.png',
+              excludeFromSemantics: true,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, .48),
             ),
           ),
-          const SizedBox(height: AppSpacing.small),
+          Positioned.fill(
+            child: ColoredBox(color: Colors.black.withValues(alpha: .18)),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ColoredBox(
+                color: const Color(0xA6001A32),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  child: greeting,
+                ),
+              ),
+              const SizedBox(height: 84),
+              Material(
+                color: const Color(0xDE031D33),
+                child: InkWell(
+                  onTap: choose,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    selected?.name ?? l.localGuide,
+                                    style: type.titleLarge?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                if (choose != null)
+                                  const Icon(
+                                    Icons.keyboard_arrow_down,
+                                    color: Colors.white,
+                                  ),
+                              ],
+                            ),
+                            if (selected != null)
+                              Text(
+                                '${selected.country} · ${selected.code}',
+                                style: type.bodyMedium?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (selected != null)
+                          MinuteTicker(
+                            clock: clock,
+                            builder: (context, now) {
+                              final offset = selected.offsetAt(now);
+                              if (offset == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    clockText(portLocalTime(now, offset)),
+                                    textDirection: TextDirection.ltr,
+                                    style: type.titleLarge?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    formatUtcOffset(offset),
+                                    textDirection: TextDirection.ltr,
+                                    style: type.bodySmall?.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
-        Semantics(
-          header: true,
-          child: Text(
-            AppLocalizations.of(context).localGuide,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
-}
-
-class _HarbourPainter extends CustomPainter {
-  const _HarbourPainter(this.colors);
-
-  final ColorScheme colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 300, size.height / 100);
-    final line = Paint()
-      ..color = colors.primary
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    final fill = Paint()..color = colors.secondary;
-    const sun = Offset(231, 40);
-    canvas.drawCircle(sun, 24, fill);
-    canvas.drawCircle(sun, 24, line..color = colors.onSecondary);
-    line.color = colors.primary;
-    final tower = Path()
-      ..moveTo(40, 77)
-      ..lineTo(48, 30)
-      ..lineTo(68, 30)
-      ..lineTo(76, 77)
-      ..close();
-    canvas.drawPath(tower, fill..color = colors.surface);
-    canvas.drawPath(tower, line);
-    canvas.drawPath(
-      Path()
-        ..moveTo(44, 30)
-        ..lineTo(72, 30)
-        ..moveTo(50, 30)
-        ..lineTo(50, 17)
-        ..lineTo(66, 17)
-        ..lineTo(66, 30)
-        ..moveTo(46, 17)
-        ..lineTo(58, 7)
-        ..lineTo(70, 17)
-        ..close(),
-      line,
-    );
-    canvas.drawCircle(const Offset(58, 24), 4, fill..color = colors.secondary);
-    canvas.drawPath(
-      Path()
-        ..moveTo(45, 48)
-        ..lineTo(69, 37)
-        ..lineTo(71, 48)
-        ..lineTo(43, 59)
-        ..close(),
-      fill..color = colors.primary,
-    );
-    final ship = Path()
-      ..moveTo(122, 60)
-      ..lineTo(202, 60)
-      ..lineTo(187, 77)
-      ..lineTo(132, 77)
-      ..close();
-    canvas.drawPath(ship, fill);
-    canvas.drawRect(const Rect.fromLTWH(131, 44, 20, 16), line);
-    canvas.drawRect(const Rect.fromLTWH(158, 50, 30, 10), line);
-    canvas.drawLine(const Offset(141, 35), const Offset(141, 44), line);
-    canvas.drawLine(const Offset(8, 77), const Offset(292, 77), line);
-    for (final x in [29.0, 129.0, 229.0]) {
-      canvas.drawLine(Offset(x, 85), Offset(x + 42, 85), line);
-      canvas.drawLine(Offset(x + 22, 92), Offset(x + 53, 92), line);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_HarbourPainter oldDelegate) => colors != oldDelegate.colors;
 }

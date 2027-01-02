@@ -7,11 +7,14 @@ void main() {
     await tester.pumpWidget(const PortWiseApp());
     await tester.pumpAndSettle();
     expect(find.text('PortWise'), findsOneWidget);
-    expect(find.textContaining('No verified port data'), findsOneWidget);
+    expect(
+      find.textContaining('Choose a port for its local time'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('SOS'));
     await tester.pumpAndSettle();
     expect(find.text('Emergency help'), findsOneWidget);
-    expect(find.textContaining('contacts are unavailable'), findsOneWidget);
+    expect(find.textContaining('Search country or port'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('PortWise'), findsOneWidget);

@@ -1,12 +1,12 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
+
+import '../../../shared/widgets/section_card.dart';
 
 import '../../../app/router.dart';
 import '../../../core/server/server_labels.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
-import '../../../shared/widgets/sos_button.dart';
 import '../../../shared/widgets/status_panel.dart';
 import '../../../shared/widgets/stored_failure.dart';
 import '../../explore/domain/place_list.dart';
@@ -29,7 +29,7 @@ class CommunityScreen extends StatefulWidget {
     required this.drafts,
     this.server = const CommunityServer(),
     this.load,
-    this.allowSample = kDebugMode,
+    this.allowSample = false,
   });
 
   final PlaceList savedPosts;
@@ -73,11 +73,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
     setState(() => _loading = false);
   }
 
-  void _edit([PostDraft? draft]) => Navigator.pushNamed(
-    context,
-    AppRouter.draft,
-    arguments: (widget.drafts, draft, widget.server),
-  );
+  Future<void> _edit([PostDraft? draft]) async {
+    await Navigator.pushNamed(
+      context,
+      AppRouter.draft,
+      arguments: (widget.drafts, draft, widget.server),
+    );
+    if (mounted) await _load();
+  }
 
   Future<void> _unblock() async {
     final labels = AppLocalizations.of(context);
@@ -107,11 +110,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
         listenable: Listenable.merge([widget.savedPosts, widget.drafts]),
         builder: (context, _) => ReadingBody(
           title: labels.navCommunity,
-          actions: const [SosButton()],
+          deck: true,
+          titleAction: IconButton(
+            tooltip: labels.refreshData,
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ..._drafts(labels),
+              SectionCard(children: [..._drafts(labels)]),
               ..._feed(labels),
               if (widget.server.signedIn)
                 TextButton(
@@ -126,11 +134,22 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   List<Widget> _drafts(AppLocalizations labels) => [
-    if (!widget.server.signedIn) Text(labels.draftNotPosted),
+    if (!widget.server.signedIn) ...[
+      Text(labels.draftNotPosted),
+      if (widget.server.connected)
+        OutlinedButton.icon(
+          icon: const Icon(Icons.account_circle_outlined),
+          onPressed: () async {
+            await Navigator.pushNamed(context, AppRouter.accountPage);
+            if (mounted) await _load();
+          },
+          label: Text(labels.accountEntry),
+        ),
+    ],
     if (widget.drafts.failed)
       StoredFailure(onRetry: widget.drafts.load)
     else
-      OutlinedButton.icon(
+      FilledButton.icon(
         onPressed: widget.drafts.loading ? null : _edit,
         icon: const Icon(Icons.edit_note),
         label: Text(labels.draftNew),
@@ -147,7 +166,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
           onPressed: () => widget.drafts.remove(draft.id),
         ),
       ),
-    const SizedBox(height: AppSpacing.section),
   ];
 
   List<Widget> _feed(AppLocalizations labels) {
@@ -186,17 +204,21 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
         onChanged: (value) => setState(() => _text = value),
       ),
-      Wrap(
-        spacing: AppSpacing.small,
-        children: [
-          for (final category in PostCategory.values)
-            FilterChip(
-              label: Text(postCategoryLabel(labels, category)),
-              selected: _category == category,
-              onSelected: (on) =>
-                  setState(() => _category = on ? category : null),
-            ),
-        ],
+      const SizedBox(height: 8),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: AppSpacing.small,
+          children: [
+            for (final category in PostCategory.values)
+              FilterChip(
+                label: Text(postCategoryLabel(labels, category)),
+                selected: _category == category,
+                onSelected: (on) =>
+                    setState(() => _category = on ? category : null),
+              ),
+          ],
+        ),
       ),
       if (found.isEmpty) Text(labels.noResults),
       for (final post in found)

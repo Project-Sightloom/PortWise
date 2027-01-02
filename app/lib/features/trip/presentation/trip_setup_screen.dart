@@ -1,6 +1,8 @@
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/widgets/section_card.dart';
+
 import '../../../app/router.dart';
 import '../../../core/storage/text_store.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -8,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../../explore/data/user_location.dart';
+import '../../explore/data/place_loader.dart';
 import '../../explore/domain/explore_picks.dart';
 import '../../explore/domain/place.dart';
 import '../../explore/presentation/number_choice.dart';
@@ -18,6 +21,7 @@ import '../domain/route_planner.dart';
 import '../domain/trip.dart';
 import '../domain/trip_stop.dart';
 import '../domain/trip_suggester.dart';
+import 'add_stop_sheet.dart';
 import 'own_place.dart';
 import 'route_plan_view.dart';
 import 'trip_controller.dart';
@@ -67,6 +71,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
   String _companions = '';
   bool _noSuggestion = false;
 
+  List<Place> get _nearby => placesForPort(widget.places, _port.value?.code);
   List<TripStop> get _stops => [
     for (final place in widget.places)
       if (widget.picks.trip.contains(place.id)) TripStop.fromPlace(place),
@@ -168,7 +173,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
   void _suggest(Trip draft) {
     final chosen = suggestStops(
       draft,
-      widget.places,
+      _nearby,
       now: widget.clock(),
       interests: _interests,
     );
@@ -202,6 +207,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
   }
 
   Widget _form(AppLocalizations labels) {
+    final nearby = _nearby;
     final theme = Theme.of(context);
     final now = widget.clock();
     final stops = _stops;
@@ -216,216 +222,272 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
     final priced = stops.map((stop) => stop.priceUsd).nonNulls;
     const gap = SizedBox(height: AppSpacing.section);
 
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.small),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: theme.textTheme.titleMedium),
-      ),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        heading(labels.tripShip),
-        Wrap(
-          spacing: AppSpacing.small,
-          runSpacing: AppSpacing.small,
+        SectionCard(
+          title: labels.tripShip,
+          icon: Icons.anchor,
           children: [
-            OutlinedButton.icon(
-              onPressed: _locating ? null : _useLocation,
-              icon: const Icon(Icons.my_location),
-              label: Text(labels.tripUseLocation),
+            Wrap(
+              spacing: AppSpacing.small,
+              runSpacing: AppSpacing.small,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _locating ? null : _useLocation,
+                  icon: const Icon(Icons.my_location),
+                  label: Text(labels.tripUseLocation),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _pickOnMap,
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(labels.tripPickOnMap),
+                ),
+              ],
             ),
-            OutlinedButton.icon(
-              onPressed: _pickOnMap,
-              icon: const Icon(Icons.map_outlined),
-              label: Text(labels.tripPickOnMap),
-            ),
+            if (_locating) const LinearProgressIndicator(),
+            if (_noLocation) Text(labels.tripNoLocation),
+            if (_ship != null) Text(labels.tripShipSet),
           ],
         ),
-        if (_locating) const LinearProgressIndicator(),
-        if (_noLocation) Text(labels.tripNoLocation),
-        if (_ship != null) Text(labels.tripShipSet),
-        gap,
-        heading(labels.tripAllAboard),
-        if (stops.every((stop) => stop.utcOffset == null)) ...[
-          Text(switch (_port.value) {
-            final port? => labels.tripZoneFrom(port.name),
-            null => labels.tripZoneUnknown,
-          }),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: _port.loading || _port.failed
-                  ? null
-                  : () => Navigator.pushNamed(
-                      context,
-                      AppRouter.port,
-                      arguments: _port,
-                    ),
-              child: Text(
-                _port.value == null ? labels.portChoose : labels.portChange,
-              ),
-            ),
-          ),
-        ],
-        Wrap(
-          spacing: AppSpacing.small,
+        SectionCard(
+          title: labels.tripAllAboard,
+          icon: Icons.schedule,
           children: [
-            for (final (day, text) in [
-              labels.tripToday,
-              labels.tripTomorrow,
-              labels.tripInTwoDays,
-            ].indexed)
-              ChoiceChip(
-                label: Text(text),
-                selected: _day == day,
-                onSelected: (_) => setState(() => _day = day),
-              ),
-          ],
-        ),
-        OutlinedButton.icon(
-          onPressed: () async {
-            final time = await showTimePicker(
-              context: context,
-              initialTime: _time ?? const TimeOfDay(hour: 18, minute: 0),
-            );
-            if (time != null && mounted) setState(() => _time = time);
-          },
-          icon: const Icon(Icons.schedule),
-          label: Text(_time?.format(context) ?? labels.tripChooseTime),
-        ),
-        DropdownButtonFormField<int>(
-          initialValue: _shipAhead,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: labels.tripShipTime),
-          items: [
-            for (var minutes = -180; minutes <= 180; minutes += 30)
-              DropdownMenuItem(
-                value: minutes,
-                child: Text(
-                  minutes == 0
-                      ? labels.tripSameAsPort
-                      : labels.tripMinutes(
-                          minutes > 0 ? '+$minutes' : '$minutes',
+            if (stops.every((stop) => stop.utcOffset == null)) ...[
+              Text(switch (_port.value) {
+                final port? => labels.tripZoneFrom(port.name),
+                null => labels.tripZoneUnknown,
+              }),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: _port.loading || _port.failed
+                      ? null
+                      : () => Navigator.pushNamed(
+                          context,
+                          AppRouter.port,
+                          arguments: _port,
                         ),
+                  child: Text(
+                    _port.value == null ? labels.portChoose : labels.portChange,
+                  ),
                 ),
               ),
-          ],
-          onChanged: (value) => setState(() => _shipAhead = value ?? 0),
-        ),
-        gap,
-        heading(labels.tripBuffer),
-        NumberChoice(
-          value: _buffer,
-          presets: const [30, 60, 90, 120],
-          anyLabel: labels.tripMinutes('0'),
-          presetLabel: (value) => labels.tripMinutes('$value'),
-          customLabel: labels.tripCustomMinutes,
-          onChanged: (value) => setState(() => _buffer = value),
-        ),
-        gap,
-        heading(labels.tripTravelBy),
-        Wrap(
-          spacing: AppSpacing.small,
-          children: [
-            for (final mode in TravelMode.values)
-              ChoiceChip(
-                label: Text(travelLabel(labels, mode)),
-                selected: _mode == mode,
-                onSelected: (_) => setState(() => _mode = mode),
-              ),
-          ],
-        ),
-        gap,
-        TextFormField(
-          decoration: InputDecoration(
-            labelText: labels.tripBudget,
-            errorText: badBudget ? labels.tripBadAmount : null,
-          ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (value) => setState(() => _budget = value),
-        ),
-        DropdownButtonFormField<String>(
-          initialValue: _currency,
-          decoration: InputDecoration(labelText: labels.tripCurrency),
-          items: [
-            for (final code in currencyDecimals.keys)
-              DropdownMenuItem(value: code, child: Text(code)),
-          ],
-          onChanged: (value) => setState(() => _currency = value ?? 'INR'),
-        ),
-        TextFormField(
-          decoration: InputDecoration(labelText: labels.tripCompanions),
-          maxLength: 200,
-          onChanged: (value) => _companions = value,
-        ),
-        gap,
-        heading(labels.tripStops),
-        if (stops.isEmpty) Text(labels.tripNoStops),
-        for (final stop in stops)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(stop.name),
-            trailing: IconButton(
-              tooltip: labels.tripRemoveStop,
-              icon: const Icon(Icons.close),
-              onPressed: () => _remove(stop.id),
+            ],
+            Wrap(
+              spacing: AppSpacing.small,
+              children: [
+                for (final (day, text) in [
+                  labels.tripToday,
+                  labels.tripTomorrow,
+                  labels.tripInTwoDays,
+                ].indexed)
+                  ChoiceChip(
+                    label: Text(text),
+                    selected: _day == day,
+                    onSelected: (_) => setState(() => _day = day),
+                  ),
+              ],
             ),
-          ),
-        OutlinedButton.icon(
-          onPressed: () => addOwnPlace(
-            context,
-            near: _near,
-            onAdded: (place) {
-              if (mounted) setState(() => _own.add(place));
-            },
-          ),
-          icon: const Icon(Icons.add_location_alt_outlined),
-          label: Text(labels.tripOwnPlace),
-        ),
-        if (_own.isNotEmpty) Text(labels.tripOwnNote),
-        if (priced.isNotEmpty)
-          Text(
-            labels.tripEntryEstimate(
-              '${priced.fold(0, (sum, price) => sum + price)}',
+            OutlinedButton.icon(
+              onPressed: () async {
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: _time ?? const TimeOfDay(hour: 18, minute: 0),
+                );
+                if (time != null && mounted) setState(() => _time = time);
+              },
+              icon: const Icon(Icons.schedule),
+              label: Text(_time?.format(context) ?? labels.tripChooseTime),
             ),
-          ),
-        if (stops.length > priced.length)
-          Text(labels.tripEntryUnknown('${stops.length - priced.length}')),
-        if (widget.places.isNotEmpty) ...[
-          gap,
-          Text(labels.tripInterests),
-          Wrap(
-            spacing: AppSpacing.small,
-            children: [
-              for (final category in PlaceCategory.values)
-                if (widget.places.any((place) => place.category == category))
-                  FilterChip(
-                    label: Text(categoryLabel(labels, category)),
-                    selected: _interests.contains(category),
-                    onSelected: (on) => setState(
-                      () => on
-                          ? _interests.add(category)
-                          : _interests.remove(category),
+            DropdownButtonFormField<int>(
+              itemHeight: null,
+              initialValue: _shipAhead,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: labels.tripShipTime),
+              items: [
+                for (var minutes = -180; minutes <= 180; minutes += 30)
+                  DropdownMenuItem(
+                    value: minutes,
+                    child: Text(
+                      minutes == 0
+                          ? labels.tripSameAsPort
+                          : labels.tripMinutes(
+                              minutes > 0 ? '+$minutes' : '$minutes',
+                            ),
                     ),
                   ),
+              ],
+              onChanged: (value) => setState(() => _shipAhead = value ?? 0),
+            ),
+          ],
+        ),
+        SectionCard(
+          title: labels.tripBuffer,
+          icon: Icons.timer_outlined,
+          children: [
+            NumberChoice(
+              value: _buffer,
+              presets: const [30, 60, 90, 120],
+              anyLabel: labels.tripMinutes('0'),
+              presetLabel: (value) => labels.tripMinutes('$value'),
+              customLabel: labels.tripCustomMinutes,
+              onChanged: (value) => setState(() => _buffer = value),
+            ),
+          ],
+        ),
+        SectionCard(
+          title: labels.tripTravelBy,
+          icon: Icons.directions_outlined,
+          children: [
+            Wrap(
+              spacing: AppSpacing.small,
+              children: [
+                for (final mode in TravelMode.values)
+                  ChoiceChip(
+                    label: Text(travelLabel(labels, mode)),
+                    selected: _mode == mode,
+                    onSelected: (_) => setState(() => _mode = mode),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        SectionCard(
+          children: [
+            TextFormField(
+              decoration: InputDecoration(
+                labelText: labels.tripBudget,
+                errorText: badBudget ? labels.tripBadAmount : null,
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onChanged: (value) => setState(() => _budget = value),
+            ),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              itemHeight: null,
+              initialValue: _currency,
+              decoration: InputDecoration(labelText: labels.tripCurrency),
+              items: [
+                for (final code in currencyDecimals.keys)
+                  DropdownMenuItem(value: code, child: Text(code)),
+              ],
+              onChanged: (value) => setState(() => _currency = value ?? 'INR'),
+            ),
+            TextFormField(
+              decoration: InputDecoration(labelText: labels.tripCompanions),
+              maxLength: 200,
+              onChanged: (value) => _companions = value,
+            ),
+          ],
+        ),
+        SectionCard(
+          title: labels.tripStops,
+          icon: Icons.pin_drop_outlined,
+          children: [
+            if (stops.isEmpty) Text(labels.tripNoStops),
+            if (nearby.isNotEmpty)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.add_location_outlined),
+                label: Text(labels.addToTrip),
+                onPressed: stops.length >= maxTripStops
+                    ? null
+                    : () async {
+                        final place = await showModalBottomSheet<Place>(
+                          context: context,
+                          useSafeArea: true,
+                          builder: (_) => AddStopSheet(
+                            places: nearby
+                                .where((p) => !widget.picks.trip.contains(p.id))
+                                .toList(),
+                          ),
+                        );
+                        if (mounted &&
+                            place != null &&
+                            !widget.picks.trip.contains(place.id)) {
+                          widget.picks.trip.toggle(place.id);
+                        }
+                      },
+              ),
+            for (final stop in stops)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(stop.name),
+                trailing: IconButton(
+                  tooltip: labels.tripRemoveStop,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => _remove(stop.id),
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: tooMany || stops.length == maxTripStops
+                  ? null
+                  : () => addOwnPlace(
+                      context,
+                      near: _near,
+                      onAdded: (place) {
+                        if (mounted) setState(() => _own.add(place));
+                      },
+                    ),
+              icon: const Icon(Icons.add_location_alt_outlined),
+              label: Text(labels.tripOwnPlace),
+            ),
+            if (_own.isNotEmpty) Text(labels.tripOwnNote),
+            if (priced.isNotEmpty)
+              Text(
+                labels.tripEntryEstimate(
+                  '${priced.fold(0, (sum, price) => sum + price)}',
+                ),
+              ),
+            if (stops.length > priced.length)
+              Text(labels.tripEntryUnknown('${stops.length - priced.length}')),
+            if (nearby.any(
+              (p) =>
+                  p.opensAt != null &&
+                  p.closesAt != null &&
+                  p.utcOffset != null,
+            )) ...[
+              gap,
+              Text(labels.tripInterests),
+              Wrap(
+                spacing: AppSpacing.small,
+                children: [
+                  for (final category in PlaceCategory.values)
+                    if (nearby.any((place) => place.category == category))
+                      FilterChip(
+                        label: Text(categoryLabel(labels, category)),
+                        selected: _interests.contains(category),
+                        onSelected: (on) => setState(
+                          () => on
+                              ? _interests.add(category)
+                              : _interests.remove(category),
+                        ),
+                      ),
+                ],
+              ),
+              TextButton.icon(
+                onPressed: draft == null || passed
+                    ? null
+                    : () => _suggest(draft),
+                icon: const Icon(Icons.auto_fix_high_outlined),
+                label: Text(labels.tripSuggest),
+              ),
             ],
-          ),
-          TextButton.icon(
-            onPressed: draft == null || passed ? null : () => _suggest(draft),
-            icon: const Icon(Icons.auto_fix_high_outlined),
-            label: Text(labels.tripSuggest),
-          ),
-        ],
+          ],
+        ),
         if (draft == null) Text(labels.tripSuggestNeeds),
         if (_noSuggestion) Text(labels.tripSuggestNone),
         if (tooMany) Text(labels.tripTooMany('$maxTripStops')),
         if (passed) Text(labels.tripPastDeadline),
         if (plan != null) ...[
           gap,
-          heading(labels.tripRoute),
+          Semantics(
+            header: true,
+            child: Text(labels.tripRoute, style: theme.textTheme.titleMedium),
+          ),
           RoutePlanView(
             plan: plan,
             portOffset: draft!.portOffset,

@@ -154,6 +154,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DropdownButtonFormField<String?>(
+                    itemHeight: null,
                     key: ValueKey('from $_from'),
                     initialValue: _from,
                     isExpanded: true,
@@ -172,6 +173,7 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                     ),
                   ),
                   DropdownButtonFormField<String?>(
+                    itemHeight: null,
                     key: ValueKey('to $_to'),
                     initialValue: _to,
                     isExpanded: true,

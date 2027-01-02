@@ -24,6 +24,7 @@ class PastTripTile extends StatelessWidget {
         labels.tripProgress('${trip.visited.length}', '${trip.stops.length}'),
       ),
       children: [
+        if (trip.stops.any((s) => s.sample)) Text(labels.sampleNotice),
         for (final stop in trip.stops)
           if (trip.visited.contains(stop.id)) Text(stop.name),
         const SizedBox(height: AppSpacing.small),

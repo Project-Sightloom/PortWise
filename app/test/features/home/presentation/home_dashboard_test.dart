@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:navyrix/features/home/presentation/home_screen.dart';
 import 'package:navyrix/l10n/app_localizations.dart';
+import 'package:navyrix/features/ports/data/port_directory.dart';
+import 'package:navyrix/features/home/presentation/home_greeting.dart';
 
 void main() {
   Widget app(DateTime Function() clock, {bool allowSample = true}) =>
@@ -10,6 +12,24 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: HomeScreen(clock: clock, allowSample: allowSample),
       );
+
+  testWidgets('The first name and greeting follow the selected port clock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomeGreeting(
+          clock: () => DateTime.utc(2027, 1, 2, 3, 30),
+          name: 'Rahul Kumar',
+          port: portDirectory.firstWhere((p) => p.code == 'SGSIN'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Rahul'), findsOneWidget);
+  });
 
   testWidgets('Greeting changes when the phone clock passes noon', (
     tester,

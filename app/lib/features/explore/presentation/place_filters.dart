@@ -9,9 +9,17 @@ import 'place_labels.dart';
 
 /// Category chips and the button that opens the other filters.
 class PlaceFilters extends StatelessWidget {
-  const PlaceFilters({super.key, required this.query, required this.onChanged});
+  const PlaceFilters({
+    super.key,
+    required this.places,
+    required this.query,
+    required this.categories,
+    required this.onChanged,
+  });
 
+  final List<Place> places;
   final PlaceQuery query;
+  final Set<PlaceCategory> categories;
   final ValueChanged<PlaceQuery> onChanged;
 
   Future<void> _openSheet(BuildContext context) async {
@@ -20,38 +28,47 @@ class PlaceFilters extends StatelessWidget {
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => FilterSheet(query: query),
+      builder: (_) => FilterSheet(query: query, places: places),
     );
-    if (chosen != null) onChanged(chosen);
+    if (context.mounted && chosen != null) onChanged(chosen);
   }
 
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Wrap(
-          spacing: AppSpacing.small,
-          children: [
-            ChoiceChip(
-              label: Text(labels.catAll),
-              selected: query.category == null,
-              onSelected: (_) => onChanged(query.browse(category: null)),
-            ),
-            for (final value in PlaceCategory.values)
-              ChoiceChip(
-                label: Text(categoryLabel(labels, value)),
-                selected: query.category == value,
-                onSelected: (_) => onChanged(query.browse(category: value)),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.small),
-        OutlinedButton.icon(
+        IconButton.outlined(
+          tooltip: labels.filtersCount(query.activeFilters),
+          icon: Badge.count(
+            count: query.activeFilters,
+            isLabelVisible: query.activeFilters > 0,
+            child: const Icon(Icons.tune),
+          ),
           onPressed: () => _openSheet(context),
-          icon: const Icon(Icons.tune),
-          label: Text(labels.filtersCount(query.activeFilters)),
+        ),
+        const SizedBox(width: AppSpacing.small),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppSpacing.small,
+              children: [
+                ChoiceChip(
+                  label: Text(labels.catAll),
+                  selected: query.category == null,
+                  onSelected: (_) => onChanged(query.browse(category: null)),
+                ),
+                for (final value in categories)
+                  ChoiceChip(
+                    avatar: Icon(categoryIcon(value), size: 18),
+                    label: Text(categoryLabel(labels, value)),
+                    selected: query.category == value,
+                    onSelected: (_) => onChanged(query.browse(category: value)),
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
     );

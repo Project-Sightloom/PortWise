@@ -37,6 +37,7 @@ class _RoleManagerState extends State<RoleManager> {
       title: labels.adminRoles,
       operation: 'roles',
       header: (act) => Column(
+        spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
@@ -45,6 +46,8 @@ class _RoleManagerState extends State<RoleManager> {
             decoration: InputDecoration(labelText: labels.adminEmail),
           ),
           DropdownButtonFormField<String>(
+            isExpanded: true,
+            itemHeight: null,
             initialValue: _role,
             items: [
               for (final MapEntry(:key, :value) in roles.entries)
@@ -53,6 +56,8 @@ class _RoleManagerState extends State<RoleManager> {
             onChanged: (value) => _role = value ?? _role,
           ),
           DropdownButtonFormField<int?>(
+            isExpanded: true,
+            itemHeight: null,
             initialValue: _days,
             items: [
               for (final days in const [7, 30, 90])

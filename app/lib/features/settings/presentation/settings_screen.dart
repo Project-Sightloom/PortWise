@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shared/widgets/section_card.dart';
+
 import '../../../app/router.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
@@ -13,6 +14,7 @@ import '../../legal/presentation/developer_contact.dart';
 import '../../onboarding/onboarding_controller.dart';
 import '../../onboarding/presentation/guest_options.dart';
 import 'delete_data_tile.dart';
+import '../../../shared/widgets/theme_selector.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.flow, this.account});
@@ -74,59 +76,81 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ].where((row) => '${row.$1} ${row.$3}'.toLowerCase().contains(_query));
     final showArrival =
         'splash'.contains(_query) || l.arrival.toLowerCase().contains(_query);
-    const gap = SizedBox(height: AppSpacing.screen);
     return Scaffold(
       body: ReadingBody(
         title: l.settings,
         actions: const [SosButton()],
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.account case final account?) ...[
-              AccountEntry(account: account),
-              AdminEntry(account: account),
-              DeleteAccountTile(account: account),
-              const Divider(),
-              gap,
-            ],
-            Text(l.about, style: text.titleLarge),
-            gap,
-            const DeveloperContact(),
-            gap,
-            Text(l.legal, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.section),
-            TextField(
-              decoration: InputDecoration(
-                labelText: l.search,
-                prefixIcon: const Icon(Icons.search),
+            if (widget.account case final account?)
+              SectionCard(
+                children: [
+                  AccountEntry(account: account),
+                  AdminEntry(account: account),
+                ],
               ),
-              onChanged: (value) =>
-                  setState(() => _query = value.trim().toLowerCase()),
+            SectionCard(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.palette_outlined),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(l.appearance, style: text.titleMedium),
+                    ),
+                    const ThemeSelector(),
+                  ],
+                ),
+                ListenableBuilder(
+                  listenable: widget.flow,
+                  builder: (context, _) =>
+                      GuestOptions(flow: widget.flow, editing: true),
+                ),
+              ],
             ),
-            if (rows.isEmpty && !showArrival) Text(l.noResults),
-            for (final row in rows)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(row.$1),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.pushNamed(context, row.$2),
-              ),
-            if (showArrival)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.play_circle_outline),
-                title: Text(l.arrival),
-                onTap: () => Navigator.pushNamed(context, AppRouter.arrival),
-              ),
-            const Divider(),
-            gap,
-            ListenableBuilder(
-              listenable: widget.flow,
-              builder: (context, child) =>
-                  GuestOptions(flow: widget.flow, editing: true),
+            SectionCard(
+              title: l.about,
+              icon: Icons.info_outline,
+              children: [const DeveloperContact()],
             ),
-            TextButton(onPressed: _reset, child: Text(l.resetGuest)),
-            DeleteDataTile(flow: widget.flow, account: widget.account),
+            SectionCard(
+              children: [
+                Text(l.legal, style: text.titleMedium),
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: l.search,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (value) =>
+                      setState(() => _query = value.trim().toLowerCase()),
+                ),
+                if (rows.isEmpty && !showArrival) Text(l.noResults),
+                for (final row in rows)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(row.$1),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.pushNamed(context, row.$2),
+                  ),
+                if (showArrival)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.play_circle_outline),
+                    title: Text(l.arrival),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRouter.arrival),
+                  ),
+              ],
+            ),
+            SectionCard(
+              children: [
+                TextButton(onPressed: _reset, child: Text(l.resetGuest)),
+                DeleteDataTile(flow: widget.flow, account: widget.account),
+                if (widget.account case final account?)
+                  DeleteAccountTile(account: account),
+              ],
+            ),
           ],
         ),
       ),

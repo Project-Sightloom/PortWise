@@ -21,7 +21,24 @@ class ActiveTripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = ActiveTripScope.maybeOf(context);
     final trip = scope?.notifier?.active;
-    if (scope == null || trip == null) return const SizedBox.shrink();
+    if (scope == null || scope.notifier!.loading || scope.notifier!.failed) {
+      return const SizedBox.shrink();
+    }
+    if (trip == null) {
+      final l = AppLocalizations.of(context);
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.route_outlined),
+          title: Text(
+            l.tripNew,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          subtitle: Text(l.tripNoneMessage),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: scope.onOpen,
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.section),
       child: MinuteTicker(
@@ -49,6 +66,29 @@ class ActiveTripCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.circle,
+                  size: 12,
+                  color: late
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    labels.activeTrip,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: labels.tripOpen,
+                  onPressed: scope.onOpen,
+                  icon: const Icon(Icons.arrow_forward),
+                ),
+              ],
+            ),
             Text(
               late
                   ? labels.tripLateWarning
@@ -69,16 +109,25 @@ class ActiveTripCard extends StatelessWidget {
               '${portDate(context, trip.allAboard, trip.portOffset)} '
               '${portTime(context, trip.allAboard, trip.portOffset)}',
             ),
-            if (spent.isNotEmpty)
-              Text(
-                labels.tripMySpending(
-                  [
-                    for (final MapEntry(:key, :value) in spent.entries)
-                      formatAmount(value, key),
-                  ].join(', '),
-                ),
+            if (spent.isNotEmpty) ...[
+              const Divider(),
+              Row(
+                children: [
+                  const Icon(Icons.account_balance_wallet_outlined),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      labels.tripMySpending(
+                        [
+                          for (final MapEntry(:key, :value) in spent.entries)
+                            formatAmount(value, key),
+                        ].join(', '),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            TextButton(onPressed: scope.onOpen, child: Text(labels.tripOpen)),
+            ],
           ],
         ),
       ),

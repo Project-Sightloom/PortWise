@@ -78,12 +78,12 @@ class CurvedDock extends StatelessWidget {
                               child: ExcludeSemantics(
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: colors.primary,
+                                    color: colors.secondary,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
                                     items[selected].icon,
-                                    color: colors.onPrimary,
+                                    color: colors.onSecondary,
                                   ),
                                 ),
                               ),

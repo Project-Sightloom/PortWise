@@ -26,6 +26,7 @@ class NumberChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final custom = value != null && !presets.contains(value);
     return Column(
+      spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(

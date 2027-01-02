@@ -44,6 +44,7 @@ class _AdminListState extends State<AdminList> {
   }
 
   Future<void> _run(String? operation, Map<String, Object?> fields) async {
+    if (_busy && operation != null) return;
     setState(() {
       _busy = true;
       _issue = null;
@@ -71,9 +72,17 @@ class _AdminListState extends State<AdminList> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        ?widget.header?.call(_run),
+        const SizedBox(height: 12),
+        if (widget.header != null)
+          AbsorbPointer(absorbing: _busy, child: widget.header!(_run)),
         if (_busy) const LinearProgressIndicator(),
-        if (_issue case final issue?) Text(serverIssueLabel(labels, issue)),
+        if (_issue case final issue?) ...[
+          Text(serverIssueLabel(labels, issue)),
+          OutlinedButton(
+            onPressed: () => _run(null, const {}),
+            child: Text(labels.retry),
+          ),
+        ],
         if (!_busy && _issue == null && _rows.isEmpty) Text(labels.savedNone),
         // Actions are off while one is running, so none is sent twice.
         AbsorbPointer(

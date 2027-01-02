@@ -8,15 +8,23 @@ class SosButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final labels = AppLocalizations.of(context);
     return FilledButton(
       style: FilledButton.styleFrom(
-        backgroundColor: colors.error,
-        foregroundColor: colors.onError,
+        backgroundColor: const Color(0xFFC62127),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
-      onPressed: () => Navigator.of(context).pushNamed<void>(AppRouter.emergency),
-      child: Text(labels.sos, semanticsLabel: labels.sosLabel),
+      onPressed: () =>
+          Navigator.of(context).pushNamed<void>(AppRouter.emergency),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.notifications_active_outlined),
+          const SizedBox(width: 6),
+          Text(labels.sos, semanticsLabel: labels.sosLabel),
+        ],
+      ),
     );
   }
 }
