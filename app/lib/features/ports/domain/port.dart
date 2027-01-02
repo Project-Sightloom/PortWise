@@ -1,7 +1,21 @@
 import '../../../core/time/zone_offset.dart';
 
-/// A port the user can choose. Only its name, country, time zone and rough
-/// position are built in; nothing here says whether it is open or how to get in.
+/// Order agrees with FLAGS in tool/import_wpi.py. Unknown is not a refusal.
+enum PortService {
+  medical,
+  water,
+  provisions,
+  airport,
+  rail,
+  radio,
+  garbage,
+  electricity,
+  fuel,
+  diesel,
+  pilot,
+  tugs,
+}
+
 class Port {
   const Port(
     this.code,
@@ -10,25 +24,51 @@ class Port {
     this.zone,
     this.latitude,
     this.longitude,
+    this.countryCode,
+    this.wpiNumber,
+    this.locode,
+    this.sourceName,
+    this.aliases,
+    this.waterBody,
+    this.harbourType,
+    this.harbourSize,
+    this._availability,
   );
 
-  /// UN/LOCODE.
+  /// Persistent key for Home, trips and saved places. WPI and UN identifiers
+  /// can both be missing or shared by two different terminals.
   final String code;
   final String name;
   final String country;
-
-  /// IANA time zone.
-  final String zone;
-
-  /// To about a kilometre. Not for navigation.
+  final String? zone;
   final double latitude;
   final double longitude;
+  final String countryCode;
+  final int? wpiNumber;
+  final String? locode;
+  final String sourceName;
+  final String aliases;
+  final String waterBody;
+  final String harbourType;
+  final String harbourSize;
+  final String _availability;
 
-  Duration? offsetAt(DateTime instant) => zoneOffset(zone, instant);
+  String get identifier => locode ?? 'WPI $wpiNumber';
+  String get reference =>
+      [country, ?locode, if (wpiNumber != null) 'WPI $wpiNumber'].join(' · ');
 
-  /// Whether every word of [text] is in the name, country or code.
-  bool matches(String text) => text
-      .toLowerCase()
-      .split(' ')
-      .every('$name $country $code'.toLowerCase().contains);
+  bool? offers(PortService service) => switch (_availability[service.index]) {
+    'Y' => true,
+    'N' => false,
+    _ => null,
+  };
+
+  Duration? offsetAt(DateTime instant) => switch (zone) {
+    final value? => zoneOffset(value, instant),
+    null => null,
+  };
+
+  String get searchText =>
+      '$name $country $countryCode $code ${locode ?? ''} $sourceName $aliases WPI${wpiNumber ?? ''}'
+          .toLowerCase();
 }

@@ -25,31 +25,34 @@ void main() {
     expect(emergencyRegions['SS'], 'South Sudan');
     expect(emergencyLines.containsKey('SS'), isFalse);
   });
-  test(
-    'Every port has three service entries and real offline places',
-    () async {
-      final data = await loadPlacesDirectory();
-      expect(data.map((p) => p.id).toSet(), hasLength(data.length));
-      for (final port in portDirectory) {
-        final line = emergencyLines[port.code.substring(0, 2)]!;
-        for (final n in [line.ambulance, line.police, line.fire]) {
-          expect(n, matches(RegExp(r'^\d{2,5}$')), reason: port.name);
-        }
-        final local = placesForPort(data, port.code);
-        expect(local, isNotEmpty, reason: port.name);
-        expect(
-          local.every(
-            (p) =>
-                p.offline &&
-                !p.sample &&
-                p.latitude!.abs() <= 90 &&
-                p.longitude!.abs() <= 180,
-          ),
-          isTrue,
-        );
+  test('Every original port retains all services and offline places. WPI countries resolve separately', () async {
+    final data = await loadPlacesDirectory();
+    expect(data.map((p) => p.id).toSet(), hasLength(data.length));
+    expect(data, hasLength(1384));
+    final withPlaces = data.map((p) => p.id.split('/').first).toSet();
+    expect(withPlaces, hasLength(155));
+    for (final port in portDirectory) {
+      expect(emergencyRegions, contains(port.countryCode));
+      if (port.code.startsWith('WPI-')) continue;
+      expect(withPlaces, contains(port.code));
+      final line = emergencyLines[port.countryCode]!;
+      for (final n in [line.ambulance, line.police, line.fire]) {
+        expect(n, matches(RegExp(r'^\d{2,5}$')), reason: port.name);
       }
-    },
-  );
+      final local = placesForPort(data, port.code);
+      expect(local, isNotEmpty, reason: port.name);
+      expect(
+        local.every(
+          (p) =>
+              p.offline &&
+              !p.sample &&
+              p.latitude!.abs() <= 90 &&
+              p.longitude!.abs() <= 180,
+        ),
+        isTrue,
+      );
+    }
+  });
   testWidgets('Network suggestion, dialler, siren and country override', (
     tester,
   ) async {
@@ -97,6 +100,14 @@ void main() {
     expect(find.text('999'), findsOneWidget);
     expect(find.text('112'), findsNothing);
     await tester.tap(find.text('Singapore'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'WPI 3770');
+    await tester.pumpAndSettle();
+    expect(find.text('United Kingdom'), findsNothing);
+    await tester.tap(find.text('Canada'));
+    await tester.pumpAndSettle();
+    expect(find.text('911'), findsNWidgets(3));
+    await tester.tap(find.text('Canada'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'South Sudan');
     await tester.pumpAndSettle();

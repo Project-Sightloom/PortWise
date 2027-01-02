@@ -16,6 +16,7 @@ import '../data/port_repository.dart';
 import '../data/sample_port_local_store.dart';
 import '../domain/port_summary.dart';
 import '../../ports/presentation/port_scope.dart';
+import '../../ports/presentation/port_facts.dart';
 import 'chosen_port_panel.dart';
 import 'harbour_heading.dart';
 import 'home_greeting.dart';
@@ -131,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _portSection(),
               ActiveTripCard(clock: widget.clock),
+              if (_choice.value case final port?) PortFacts(port: port),
               if (_choice.value != null)
                 UpcomingPortCard(choice: _choice, ports: _upcoming),
             ],

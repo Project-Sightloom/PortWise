@@ -94,7 +94,7 @@ class HarbourHeading extends StatelessWidget {
                             ),
                             if (selected != null)
                               Text(
-                                '${selected.country} · ${selected.code}',
+                                '${selected.country} · ${selected.identifier}',
                                 style: type.bodyMedium?.copyWith(
                                   color: Colors.white,
                                 ),

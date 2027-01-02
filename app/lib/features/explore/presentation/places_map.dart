@@ -6,6 +6,7 @@ import '../../../core/config/map_tiles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/map_area.dart';
+import '../../ports/domain/port.dart';
 import '../domain/place.dart';
 import '../domain/place_list.dart';
 import 'map_attribution.dart';
@@ -20,12 +21,14 @@ class PlacesMap extends StatelessWidget {
     required this.trip,
     required this.onSelect,
     this.user,
+    this.port,
   });
 
   final List<Place> places;
   final PlaceList trip;
   final ValueChanged<Place> onSelect;
   final LatLng? user;
+  final Port? port;
 
   /// Stops zooming out to a whole country or the world.
   static const _areaMinZoom = 7.0;
@@ -121,6 +124,9 @@ class PlacesMap extends StatelessWidget {
         if ((place.latitude, place.longitude) case (final lat?, final lng?))
           (place, LatLng(lat, lng)),
     ];
+    final portPoint = port == null
+        ? null
+        : LatLng(port!.latitude, port!.longitude);
     final area = switch (user) {
       final centre? => LatLngBounds(mapArea(centre).$1, mapArea(centre).$2),
       null => null,
@@ -131,8 +137,12 @@ class PlacesMap extends StatelessWidget {
         Expanded(
           child: FlutterMap(
             options: MapOptions(
-              initialCenter: user ?? const LatLng(20, 0),
-              initialZoom: user == null ? 2 : 9,
+              initialCenter: user ?? portPoint ?? const LatLng(20, 0),
+              initialZoom: portPoint != null
+                  ? 12
+                  : user == null
+                  ? 2
+                  : 9,
               minZoom: user == null ? null : _areaMinZoom,
               maxZoom: MapTiles.maxZoom,
               cameraConstraint: area == null
@@ -190,6 +200,20 @@ class PlacesMap extends StatelessWidget {
                         child: Icon(
                           Icons.my_location,
                           color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    if (portPoint != null)
+                      Marker(
+                        point: portPoint,
+                        width: 40,
+                        height: 40,
+                        child: CircleAvatar(
+                          backgroundColor: theme.colorScheme.secondary,
+                          child: Icon(
+                            Icons.anchor,
+                            semanticLabel: port!.name,
+                            color: theme.colorScheme.onSecondary,
+                          ),
                         ),
                       ),
                     ..._markers(context, pins),

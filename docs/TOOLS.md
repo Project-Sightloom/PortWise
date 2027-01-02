@@ -1,5 +1,10 @@
 # Development tools
 
+## Offline directory checks on 2 January 2027
+
+- Python standard library only for the [Publication 150 importer](data-providers.md). The app receives a generated directory. No runtime importer, paid data service, new permission or app package.
+- The local Chromium launcher had no browser binary. For web tests only, extracted Google [Chrome for Testing](https://github.com/GoogleChromeLabs/chrome-for-testing) headless shell 159.0.8154.112 from the stable Linux x64 manifest outside the project. Matched the object checksum and checked the bundled Chromium licence. Used with an isolated browser profile for localhost tests. Free, with no personal account or extension. Discard the temporary test directory after the session.
+
 Verified 1 January 2027. Development aids only; none ships in the app.
 
 ## Project skills (`.claude/skills/`)

@@ -1,4 +1,4 @@
-import 'package:timezone/data/latest_10y.dart';
+import 'package:timezone/data/latest_all.dart';
 import 'package:timezone/timezone.dart';
 
 bool _ready = false;

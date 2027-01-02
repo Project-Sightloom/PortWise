@@ -15,6 +15,8 @@ import 'package:navyrix/features/explore/domain/place.dart';
 import 'package:navyrix/features/explore/presentation/explore_screen.dart';
 import 'package:navyrix/features/onboarding/data/onboarding_repository.dart';
 import 'package:navyrix/features/onboarding/onboarding_controller.dart';
+import 'package:navyrix/features/ports/data/port_directory.dart';
+import 'package:navyrix/features/ports/presentation/port_facts.dart';
 import 'package:navyrix/features/settings/presentation/settings_screen.dart';
 import 'package:navyrix/features/trip/data/trip_store.dart';
 import 'package:navyrix/features/trip/domain/trip.dart';
@@ -132,6 +134,14 @@ void main() {
       );
       await show(ExpenseScreen(controller: trips));
       await show(SettingsScreen(flow: flow));
+      await show(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: PortFacts(port: portsByCode['INBOM']!, expanded: true),
+          ),
+        ),
+      );
+      expect(find.textContaining('WPI 48840'), findsOneWidget);
       final drafts = DraftController(PreferencesTextStore('drafts'));
       addTearDown(drafts.dispose);
       await show(

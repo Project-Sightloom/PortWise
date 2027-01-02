@@ -103,6 +103,9 @@ class _LocalHelpState extends State<LocalHelp> {
       useSafeArea: true,
       builder: (context) => StatefulBuilder(
         builder: (context, update) {
+          final countries = filter.isEmpty
+              ? const <String>{}
+              : {for (final port in searchPorts(filter)) port.countryCode};
           final matches = codes
               .where(
                 (id) =>
@@ -110,9 +113,7 @@ class _LocalHelpState extends State<LocalHelp> {
                       filter,
                     ) ||
                     (id == 'IN' && 'भारत इंडिया الهند'.contains(filter)) ||
-                    portDirectory.any(
-                      (p) => p.code.startsWith(id) && p.matches(filter),
-                    ),
+                    countries.contains(id),
               )
               .toList();
           return Padding(
@@ -197,7 +198,7 @@ class _LocalHelpState extends State<LocalHelp> {
                       ? 'IQ-KR'
                       : _code == 'IQ-KR'
                       ? 'IQ'
-                      : port?.code.substring(0, 2);
+                      : port?.countryCode;
                   if (region == null || !emergencyLines.containsKey(region)) {
                     return const SizedBox.shrink();
                   }

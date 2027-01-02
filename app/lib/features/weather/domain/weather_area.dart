@@ -6,8 +6,10 @@ import '../../ports/domain/nearest_port.dart';
 /// Where a forecast is for. Two decimals at most, about a kilometre.
 typedef WeatherArea = ({double latitude, double longitude});
 
-WeatherArea portArea(Port port) =>
-    (latitude: port.latitude, longitude: port.longitude);
+WeatherArea portArea(Port port) => (
+  latitude: (port.latitude * 100).round() / 100,
+  longitude: (port.longitude * 100).round() / 100,
+);
 
 /// The forecast area for a trip. Near a listed port it is the port's own
 /// position. Elsewhere it is rounded to about ten kilometres, so an exact

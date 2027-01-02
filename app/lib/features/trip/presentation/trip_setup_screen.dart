@@ -161,13 +161,15 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
     );
   }
 
-  /// Where to open the map: the ship, else the first stop with a position.
+  /// Centre the picker without ever setting a ship position from the directory.
   LatLng? get _near {
+    if (_ship != null) return _ship;
     final stop = _stops
         .where((stop) => stop.latitude != null && stop.longitude != null)
         .firstOrNull;
-    return _ship ??
-        (stop == null ? null : LatLng(stop.latitude!, stop.longitude!));
+    if (stop != null) return LatLng(stop.latitude!, stop.longitude!);
+    final port = _port.value;
+    return port == null ? null : LatLng(port.latitude, port.longitude);
   }
 
   void _suggest(Trip draft) {
@@ -256,8 +258,9 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
           children: [
             if (stops.every((stop) => stop.utcOffset == null)) ...[
               Text(switch (_port.value) {
-                final port? => labels.tripZoneFrom(port.name),
-                null => labels.tripZoneUnknown,
+                final port? when port.offsetAt(now) != null =>
+                  labels.tripZoneFrom(port.name),
+                _ => labels.tripZoneUnknown,
               }),
               Align(
                 alignment: AlignmentDirectional.centerStart,

@@ -18,6 +18,7 @@ import 'place_filters.dart';
 import 'place_labels.dart';
 import 'places_map.dart';
 import '../../ports/presentation/port_scope.dart';
+import '../../ports/presentation/port_facts.dart';
 import '../../ports/presentation/port_picker_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -191,7 +192,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _results(AppLocalizations labels) {
-    final code = PortScope.of(context)?.value?.code;
+    final port = PortScope.of(context)?.value;
+    final code = port?.code;
     final nearby = placesForPort(_places, code);
     final found = searchPlaces(
       nearby,
@@ -201,7 +203,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
     final focus =
         found.where((p) => p.id == _selected).firstOrNull ?? found.firstOrNull;
-    final showMap = _map && found.isNotEmpty;
+    final portOnly =
+        port != null && nearby.isEmpty && widget.load == loadPlacesDirectory;
+    final showMap = portOnly || (_map && found.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
@@ -249,13 +253,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 340.0,
               ),
               child: PlacesMap(
-                key: ValueKey(found.map((p) => p.id).join(',')),
+                port: portOnly ? port : null,
+                key: ValueKey(
+                  portOnly ? code : found.map((p) => p.id).join(','),
+                ),
                 places: found,
                 trip: widget.picks.trip,
                 onSelect: (p) => setState(() => _selected = p.id),
               ),
             ),
           ),
+        if (portOnly) ...[
+          Text(
+            '${labels.wpiNearby} ${labels.mapNeedsInternet}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          PortFacts(port: port, expanded: true),
+        ],
         if (focus != null && showMap)
           Card(
             child: Padding(

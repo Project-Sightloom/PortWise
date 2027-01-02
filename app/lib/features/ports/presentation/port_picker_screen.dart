@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../data/port_directory.dart';
 import '../domain/port.dart';
@@ -16,12 +15,19 @@ class PortPickerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: ReadingBody(
-      title: addingTo == null
-          ? AppLocalizations.of(context).portChoose
-          : AppLocalizations.of(context).addPort,
-      actions: const [SosButton()],
-      child: PortList(choice: choice, addingTo: addingTo),
+    appBar: AppBar(
+      title: Text(
+        addingTo == null
+            ? AppLocalizations.of(context).portChoose
+            : AppLocalizations.of(context).addPort,
+      ),
+      actions: const [SosButton(), SizedBox(width: 10)],
+    ),
+    body: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: PortList(choice: choice, addingTo: addingTo),
+      ),
     ),
   );
 }
@@ -42,11 +48,25 @@ class _PortListState extends State<PortList> {
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
     final chosen = widget.choice.value;
-    final found = [
-      for (final port in portDirectory)
-        if (port.matches(_text) && widget.addingTo?.contains(port) != true)
-          port,
-    ];
+    final found = searchPorts(_text)
+        .where((port) => widget.addingTo?.contains(port) != true)
+        .toList();
+    final limit = widget.limit;
+    Widget tile(Port port) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      selected: port == chosen,
+      title: Text(port.name),
+      subtitle: Text(port.reference),
+      trailing: port == chosen ? const Icon(Icons.check) : null,
+      onTap: () {
+        if (widget.addingTo != null) {
+          Navigator.pop(context, port);
+          return;
+        }
+        widget.choice.choose(port);
+        if (limit == null) Navigator.pop(context);
+      },
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -58,32 +78,28 @@ class _PortListState extends State<PortList> {
           onChanged: (value) => setState(() => _text = value.trim()),
         ),
         if (found.isEmpty) Text(labels.portNotListed),
-        for (final port in found.take(widget.limit ?? found.length))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            selected: port == chosen,
-            title: Text(port.name),
-            subtitle: Text('${port.country} · ${port.code}'),
-            trailing: port == chosen ? const Icon(Icons.check) : null,
-            onTap: () {
-              if (widget.addingTo != null) {
-                Navigator.pop(context, port);
-                return;
-              }
-              widget.choice.choose(port);
-              if (widget.limit == null) Navigator.pop(context);
-            },
-          ),
-        if (widget.limit != null && found.length > widget.limit!)
-          TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => PortPickerScreen(choice: widget.choice),
-              ),
+        if (limit == null)
+          Expanded(
+            child: ListView.builder(
+              key: ValueKey(_text),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              itemCount: found.length,
+              itemBuilder: (_, index) => tile(found[index]),
             ),
-            child: Text(labels.portChoose),
-          ),
+          )
+        else ...[
+          for (final port in found.take(limit)) tile(port),
+          if (found.length > limit)
+            TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => PortPickerScreen(choice: widget.choice),
+                ),
+              ),
+              child: Text(labels.portChoose),
+            ),
+        ],
       ],
     );
   }

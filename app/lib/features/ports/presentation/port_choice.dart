@@ -11,8 +11,7 @@ class PortChoice extends StoredValue<Port?> {
 
   /// A code that is no longer listed means no port, not an error.
   @override
-  Port? decode(Object? json) =>
-      portDirectory.where((port) => port.code == json).firstOrNull;
+  Port? decode(Object? json) => portsByCode[json];
 
   @override
   Object? encode(Port? value) => value?.code;

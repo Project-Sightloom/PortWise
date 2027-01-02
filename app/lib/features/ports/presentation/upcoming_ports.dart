@@ -15,9 +15,9 @@ class UpcomingPorts extends StoredValue<List<Port>> {
 
   @override
   List<Port> decode(Object? json) {
-    final ports = {for (final p in portDirectory) p.code: p};
     return [
-      for (final code in (json as List).cast<String>().toSet()) ?ports[code],
+      for (final code in (json as List).cast<String>().toSet())
+        ?portsByCode[code],
     ];
   }
 
@@ -112,7 +112,7 @@ class UpcomingPortCard extends StatelessWidget {
                         const Icon(Icons.directions_boat_outlined, size: 20),
                       InputChip(
                         label: Text(port.name),
-                        tooltip: '${labels.portChange} · ${port.code}',
+                        tooltip: '${labels.portChange} · ${port.identifier}',
                         selected: choice.value == port,
                         onPressed: () => choice.choose(port),
                         onDeleted: () => ports.remove(port),

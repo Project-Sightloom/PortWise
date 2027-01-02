@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../ports/data/port_directory.dart';
 import '../domain/place.dart';
@@ -15,18 +16,27 @@ Future<List<Place>> loadPlacesDirectory() async {
   final raw =
       jsonDecode(await rootBundle.loadString('assets/places.json')) as Map;
   final places = <Place>[];
-  for (final port in portDirectory) {
-    for (final row in raw[port.code] as List) {
+  const distance = Distance();
+  for (final item in raw.entries) {
+    final port = portsByCode[item.key];
+    if (port == null) continue;
+    for (final row in item.value as List) {
       final id = row[0] as String;
+      final lat = (row[2] as num).toDouble();
+      final lon = (row[3] as num).toDouble();
+      final metres = distance(
+        LatLng(port.latitude, port.longitude),
+        LatLng(lat, lon),
+      );
       places.add(
         Place(
           id: '${port.code}/$id',
           name: row[1] as String,
           city: port.name,
-          latitude: (row[2] as num).toDouble(),
-          longitude: (row[3] as num).toDouble(),
+          latitude: lat,
+          longitude: lon,
           category: PlaceCategory.values.byName(row[4] as String),
-          distanceKm: (row[5] as num).toDouble(),
+          distanceKm: (metres / 100).round() / 10,
           offline: true,
           source: 'GeoNames · geonames.org/$id · CC BY 4.0',
         ),
