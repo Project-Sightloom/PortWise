@@ -4,6 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../features/account/account_controller.dart';
 import '../features/ar/presentation/ar_screen.dart';
 import '../features/account/presentation/account_screen.dart';
+import '../features/admin/presentation/admin_screen.dart';
+import '../features/community/data/community_server.dart';
+import '../features/community/domain/post.dart';
+import '../features/community/domain/post_draft.dart';
+import '../features/community/presentation/draft_controller.dart';
+import '../features/community/presentation/draft_screen.dart';
+import '../features/community/presentation/post_screen.dart';
+import '../features/currency/presentation/currency_screen.dart';
 import '../features/emergency/presentation/emergency_screen.dart';
 import '../features/explore/domain/place.dart';
 import '../features/explore/domain/explore_picks.dart';
@@ -16,6 +24,9 @@ import '../features/legal/presentation/licences_screen.dart';
 import '../features/onboarding/onboarding_controller.dart';
 import '../features/onboarding/presentation/launch_gate.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
+import '../features/ports/domain/port.dart';
+import '../features/ports/presentation/port_choice.dart';
+import '../features/ports/presentation/port_picker_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/main_shell.dart';
 import '../features/translate/presentation/scan_screen.dart';
@@ -24,11 +35,15 @@ import '../features/trip/presentation/expense_screen.dart';
 import '../features/trip/presentation/start_map_screen.dart';
 import '../features/trip/presentation/trip_controller.dart';
 import '../features/trip/presentation/trip_setup_screen.dart';
+import '../features/weather/presentation/weather_screen.dart';
 
 abstract final class AppRouter {
   static const emergency = '/emergency';
   static const help = '/help';
   static const place = '/place';
+  static const port = '/port';
+  static const weather = '/weather';
+  static const currency = '/currency';
   static const map = '/map';
   static const tripSetup = '/trip-setup';
   static const startMap = '/start-map';
@@ -36,6 +51,9 @@ abstract final class AppRouter {
   static const translate = '/translate';
   static const scan = '/scan';
   static const ar = '/ar';
+  static const draft = '/draft';
+  static const post = '/post';
+  static const admin = '/admin';
 
   static const privacy = '/privacy';
   static const terms = '/terms';
@@ -84,6 +102,18 @@ abstract final class AppRouter {
         final arguments = settings.arguments;
         if (arguments is! (Place, ExplorePicks)) return null;
         screen = PlaceDetailsScreen(place: arguments.$1, picks: arguments.$2);
+      case port:
+        final arguments = settings.arguments;
+        if (arguments is! PortChoice) return null;
+        screen = PortPickerScreen(choice: arguments);
+      case weather:
+        final arguments = settings.arguments;
+        if (arguments is! Port) return null;
+        screen = WeatherScreen(port: arguments);
+      case currency:
+        final arguments = settings.arguments;
+        if (arguments is! (String, String)) return null;
+        screen = CurrencyScreen(from: arguments.$1, to: arguments.$2);
       case tripSetup:
         final arguments = settings.arguments;
         if (arguments is! (TripController, ExplorePicks, List<Place>)) {
@@ -114,6 +144,24 @@ abstract final class AppRouter {
         final arguments = settings.arguments;
         if (arguments is! (List<Place>, ExplorePicks)) return null;
         screen = ArScreen(places: arguments.$1, picks: arguments.$2);
+      case draft:
+        final arguments = settings.arguments;
+        if (arguments is! (DraftController, PostDraft?, CommunityServer)) {
+          return null;
+        }
+        screen = DraftScreen(
+          controller: arguments.$1,
+          draft: arguments.$2,
+          server: arguments.$3,
+        );
+      case post:
+        final arguments = settings.arguments;
+        if (arguments is! (Post, CommunityServer)) return null;
+        screen = PostScreen(post: arguments.$1, server: arguments.$2);
+      case admin:
+        final arguments = settings.arguments;
+        if (arguments is! List<String>) return null;
+        screen = AdminScreen(roles: arguments);
       default:
         return null;
     }

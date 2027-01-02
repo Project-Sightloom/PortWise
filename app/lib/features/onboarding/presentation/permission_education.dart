@@ -21,7 +21,10 @@ class PermissionEducation extends StatelessWidget {
         intro: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.optionalAccess, style: Theme.of(context).textTheme.bodyLarge),
+            Text(
+              l.optionalAccess,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
             const SizedBox(height: AppSpacing.section),
             FilledButton(onPressed: flow.welcome, child: Text(l.nextStep)),
           ],
@@ -31,7 +34,6 @@ class PermissionEducation extends StatelessWidget {
             for (final item in [
               (Icons.location_on_outlined, l.locationUse),
               (Icons.camera_alt_outlined, l.photoUse),
-              (Icons.mic_none, l.voiceUse),
               (Icons.contacts_outlined, l.contactUse),
               (Icons.notifications_outlined, l.alertUse),
             ])

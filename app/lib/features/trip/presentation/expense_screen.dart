@@ -6,7 +6,7 @@ import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../domain/expense.dart';
 import '../domain/expense_splitter.dart';
-import '../domain/money.dart';
+import '../../../core/money/money.dart';
 import '../domain/trip.dart';
 import 'trip_controller.dart';
 import 'trip_labels.dart';

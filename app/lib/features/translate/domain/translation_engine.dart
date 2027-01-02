@@ -8,6 +8,9 @@ abstract interface class TranslationEngine {
   /// Returns false if the download did not finish.
   Future<bool> download(String language, {required bool wifiOnly});
 
+  /// Frees the space a downloaded language uses.
+  Future<void> remove(String language);
+
   Future<String> translate(String text, String from, String to);
 
   /// The language of [text], or null when it cannot be told.

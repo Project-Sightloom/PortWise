@@ -4,6 +4,10 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/status_panel.dart';
+import 'contacts_section.dart';
+import 'emergency_guides.dart';
+import 'location_section.dart';
+import 'medical_card_section.dart';
 
 class EmergencyScreen extends StatelessWidget {
   const EmergencyScreen({super.key});
@@ -16,7 +20,10 @@ class EmergencyScreen extends StatelessWidget {
       body: ReadingBody(
         title: labels.helpTitle,
         intro: StatusPanel(
-          icon: Icon(Icons.phone_disabled_outlined, color: theme.colorScheme.error),
+          icon: Icon(
+            Icons.phone_disabled_outlined,
+            color: theme.colorScheme.error,
+          ),
           title: labels.noContacts,
           message: labels.noCalls,
         ),
@@ -37,6 +44,12 @@ class EmergencyScreen extends StatelessWidget {
                 Text(item.$2, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: AppSpacing.screen),
               ],
+              const LocationSection(),
+              const SizedBox(height: AppSpacing.screen),
+              const ContactsSection(),
+              const SizedBox(height: AppSpacing.screen),
+              const MedicalCardSection(),
+              const EmergencyGuides(),
             ],
           ),
         ),

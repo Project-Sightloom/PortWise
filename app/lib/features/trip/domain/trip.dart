@@ -27,6 +27,7 @@ class Trip {
     this.expenses = const [],
     this.paused = false,
     this.returning = false,
+    this.remind = false,
     this.endedAt,
   });
 
@@ -56,6 +57,7 @@ class Trip {
       ],
       paused: json['paused'] == true,
       returning: json['returning'] == true,
+      remind: json['remind'] == true,
       endedAt: switch (json['endedAt']) {
         final String text => DateTime.parse(text),
         _ => null,
@@ -94,6 +96,9 @@ class Trip {
   final bool returning;
   final DateTime? endedAt;
 
+  /// Whether return reminders were asked for.
+  final bool remind;
+
   List<TripStop> get remaining => [
     for (final stop in stops)
       if (!visited.contains(stop.id) && !skipped.contains(stop.id)) stop,
@@ -124,6 +129,7 @@ class Trip {
     List<Expense>? expenses,
     bool? paused,
     bool? returning,
+    bool? remind,
     DateTime? endedAt,
   }) => Trip(
     id: id,
@@ -143,6 +149,7 @@ class Trip {
     expenses: expenses ?? this.expenses,
     paused: paused ?? this.paused,
     returning: returning ?? this.returning,
+    remind: remind ?? this.remind,
     endedAt: endedAt ?? this.endedAt,
   );
 
@@ -167,6 +174,7 @@ class Trip {
     'expenses': [for (final expense in expenses) expense.toJson()],
     'paused': paused,
     'returning': returning,
+    'remind': remind,
     'endedAt': endedAt?.toUtc().toIso8601String(),
   };
 

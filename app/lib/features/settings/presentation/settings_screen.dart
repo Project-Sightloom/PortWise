@@ -7,9 +7,12 @@ import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
 import '../../account/account_controller.dart';
 import '../../account/presentation/account_entry.dart';
+import '../../account/presentation/delete_account_tile.dart';
+import '../../admin/presentation/admin_entry.dart';
 import '../../legal/presentation/developer_contact.dart';
 import '../../onboarding/onboarding_controller.dart';
 import '../../onboarding/presentation/guest_options.dart';
+import 'delete_data_tile.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.flow, this.account});
@@ -46,9 +49,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted || confirmed != true) return;
     final account = widget.account;
     if (account != null && (account.busy || account.signedIn)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.signOutFirst)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.signOutFirst)));
       return;
     }
     final cleared = await widget.flow.clearGuest();
@@ -56,9 +58,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (cleared) {
       Navigator.popUntil(context, (route) => route.isFirst);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.resetFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.resetFailed)));
     }
   }
 
@@ -71,8 +72,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       (l.terms, AppRouter.terms, 'terms'),
       (l.licences, AppRouter.licences, 'licenses licences'),
     ].where((row) => '${row.$1} ${row.$3}'.toLowerCase().contains(_query));
-    final showArrival = 'splash'.contains(_query) ||
-        l.arrival.toLowerCase().contains(_query);
+    final showArrival =
+        'splash'.contains(_query) || l.arrival.toLowerCase().contains(_query);
     const gap = SizedBox(height: AppSpacing.screen);
     return Scaffold(
       body: ReadingBody(
@@ -83,6 +84,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             if (widget.account case final account?) ...[
               AccountEntry(account: account),
+              AdminEntry(account: account),
+              DeleteAccountTile(account: account),
               const Divider(),
               gap,
             ],
@@ -97,7 +100,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 labelText: l.search,
                 prefixIcon: const Icon(Icons.search),
               ),
-              onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+              onChanged: (value) =>
+                  setState(() => _query = value.trim().toLowerCase()),
             ),
             if (rows.isEmpty && !showArrival) Text(l.noResults),
             for (final row in rows)
@@ -118,12 +122,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             gap,
             ListenableBuilder(
               listenable: widget.flow,
-              builder: (context, child) => GuestOptions(
-                flow: widget.flow,
-                editing: true,
-              ),
+              builder: (context, child) =>
+                  GuestOptions(flow: widget.flow, editing: true),
             ),
             TextButton(onPressed: _reset, child: Text(l.resetGuest)),
+            DeleteDataTile(flow: widget.flow, account: widget.account),
           ],
         ),
       ),

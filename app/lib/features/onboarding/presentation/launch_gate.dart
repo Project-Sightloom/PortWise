@@ -62,6 +62,7 @@ class _LaunchGateState extends State<LaunchGate> {
             showSettings: true,
             account: widget.account,
             sessionOnly: flow.sessionOnly,
+            homeCurrency: flow.preferences.currency,
           ),
         ),
       };

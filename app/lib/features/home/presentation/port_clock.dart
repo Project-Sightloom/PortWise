@@ -8,10 +8,12 @@ import '../domain/port_time.dart';
 import 'clock_text.dart';
 
 class PortClock extends StatelessWidget {
-  const PortClock({super.key, required this.clock, required this.utcOffset});
+  const PortClock({super.key, required this.clock, required this.offsetAt});
 
   final DateTime Function() clock;
-  final Duration utcOffset;
+
+  /// The difference from UTC at an instant, as daylight saving can change it.
+  final Duration Function(DateTime instant) offsetAt;
 
   @override
   Widget build(BuildContext context) {
@@ -28,20 +30,25 @@ class PortClock extends StatelessWidget {
               Text(labels.portTime, style: theme.textTheme.titleSmall),
               MinuteTicker(
                 clock: clock,
-                builder: (context, now) => Text(
-                  clockText(portLocalTime(now, utcOffset)),
-                  textDirection: TextDirection.ltr,
-                  style: numbers?.copyWith(
-                    fontSize: theme.textTheme.headlineSmall?.fontSize,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-              Text(
-                formatUtcOffset(utcOffset),
-                textDirection: TextDirection.ltr,
-                style: numbers?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                builder: (context, now) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      clockText(portLocalTime(now, offsetAt(now))),
+                      textDirection: TextDirection.ltr,
+                      style: numbers?.copyWith(
+                        fontSize: theme.textTheme.headlineSmall?.fontSize,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    Text(
+                      formatUtcOffset(offsetAt(now)),
+                      textDirection: TextDirection.ltr,
+                      style: numbers?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

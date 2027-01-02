@@ -66,3 +66,25 @@ Versions, licences and publishers checked on pub.dev that day. Not yet built or 
 - sensors_plus 7.1.1 (fluttercommunity.dev, BSD-3-Clause): compass heading for AR arrows. No permission.
 - google_mlkit_translation, google_mlkit_text_recognition, google_mlkit_language_id 1.0.3 (flutter-ml.dev, MIT community wrappers): on-device translation, OCR and language detection, plus `com.google.mlkit:text-recognition-devanagari:16.0.1`. Free, no key. Google's ML Kit terms apply: translations must show Google attribution, and the SDK may send usage metrics. They add to APK size (not measured). minSdk 21.
 - flutter_tts 4.2.5 (eyedeadevelopment.com, MIT): read aloud with the phone's voices. No permission.
+
+## App dependencies added 2 January 2027 (Phase 11)
+
+Licences and publishers read from the pub.dev score API on 2 January 2027. All free. Vulnerability scan not yet rerun on the new lockfile. Remove by deleting the line in `app/pubspec.yaml` and its callers.
+
+| Package | Version | Licence | Publisher | Purpose and data access |
+| --- | --- | --- | --- | --- |
+| flutter_local_notifications | 23.2.0 | BSD-3-Clause | dexterx.dev | Return reminders. Notification permission, restart receiver |
+| timezone | 0.11.2 | BSD-2-Clause | tools.dart.dev | Required by the reminder scheduler |
+| flutter_secure_storage | 11.2.0 | BSD-3-Clause | steenbakker.dev | Encrypted contacts and medical card on the phone |
+| url_launcher | 6.3.3 or later | BSD-3-Clause | flutter.dev | Opens the dialler |
+| com.android.tools:desugar_jdk_libs | 2.1.4 | GPL-2.0 with Classpath Exception | Google | Build-time Java support the reminder plugin needs |
+
+## Online data and dependency added 2 January 2027 (Phase 5)
+
+All free, without an account or key. Terms read that day. Nothing about the user is added to requests; each service sees the internet address.
+
+- http 1.7.0 (dart.dev, BSD-3-Clause): HTTPS requests; it was already present indirectly. Vulnerability scan not rerun. Remove with `flutter pub remove http` after removing `core/net/fetch_json.dart`.
+- Open-Meteo forecast and marine: CC BY 4.0, credit link shown. Free only without ads or subscriptions; under 10,000 calls a day.
+- MET Norway Locationforecast 2.0 (backup): CC BY 4.0, credit link shown, app ID sent as User-Agent.
+- Frankfurter v2 (central bank reference rates) and ExchangeRate-API open endpoint (backup, credit link required).
+- github.com/tayljordan/ports v2.0.0 (MIT): port names and positions only. Notice bundled in `app/assets/licenses/WorldPortData.txt`.

@@ -15,6 +15,7 @@ class PortPanel extends StatelessWidget {
     required this.result,
     required this.onRetry,
     this.onSample,
+    this.onChoose,
   });
 
   final LocalReadResult<PortSummary>? result;
@@ -22,6 +23,9 @@ class PortPanel extends StatelessWidget {
 
   /// Offered only while no port is loaded. Null in release builds.
   final VoidCallback? onSample;
+
+  /// Opens the port list. Null while the saved choice cannot be read.
+  final VoidCallback? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -84,8 +88,14 @@ class PortPanel extends StatelessWidget {
       message: failed ? labels.retryHint : labels.emptyPort,
       action: Wrap(
         spacing: AppSpacing.small,
+        runSpacing: AppSpacing.small,
         children: [
-          FilledButton(
+          if (onChoose != null)
+            FilledButton(
+              onPressed: onChoose,
+              child: Text(labels.portChoose, textAlign: TextAlign.center),
+            ),
+          OutlinedButton(
             onPressed: onRetry,
             child: Text(labels.retry, textAlign: TextAlign.center),
           ),

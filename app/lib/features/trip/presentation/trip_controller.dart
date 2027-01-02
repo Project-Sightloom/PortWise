@@ -84,6 +84,9 @@ class TripController extends ChangeNotifier {
   void setReturning(bool returning) =>
       _change((trip) => trip.copyWith(returning: returning));
 
+  void setRemind(bool remind) =>
+      _change((trip) => trip.copyWith(remind: remind));
+
   void addExpense(Expense expense) =>
       _change((trip) => trip.copyWith(expenses: [...trip.expenses, expense]));
 

@@ -1,4 +1,5 @@
-/// ISO 4217 codes offered for expenses, with their number of decimal places.
+/// ISO 4217 codes the app offers, with their number of decimal places. Checked
+/// against the list published on 17 September 2026.
 const currencyDecimals = <String, int>{
   'INR': 2,
   'USD': 2,
@@ -12,6 +13,31 @@ const currencyDecimals = <String, int>{
   'KWD': 3,
   'BHD': 3,
   'OMR': 3,
+  'AUD': 2,
+  'CAD': 2,
+  'HKD': 2,
+  'NZD': 2,
+  'CNY': 2,
+  'MYR': 2,
+  'THB': 2,
+  'IDR': 2,
+  'PHP': 2,
+  'VND': 0,
+  'BDT': 2,
+  'PKR': 2,
+  'MVR': 2,
+  'MUR': 2,
+  'QAR': 2,
+  'SAR': 2,
+  'EGP': 2,
+  'TRY': 2,
+  'KES': 2,
+  'TZS': 2,
+  'ZAR': 2,
+  'NGN': 2,
+  'BRL': 2,
+  'ARS': 2,
+  'PAB': 2,
 };
 
 /// Keeps every total well inside what the web build can count exactly.

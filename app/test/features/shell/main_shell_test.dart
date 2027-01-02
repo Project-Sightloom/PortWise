@@ -27,10 +27,6 @@ void main() {
       await tester.tap(tab(label));
       await tester.pumpAndSettle();
       expect(selected(tester), labels.indexOf(label));
-      expect(
-        find.text('Not available yet'),
-        label == 'Explore' ? findsNothing : findsOneWidget,
-      );
       expect(find.text('SOS'), findsOneWidget);
       expect(find.byType(HomeScreen), findsNothing);
     }

@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The owner's signing key. The file and keystore are never committed.
+val keyFile = rootProject.file("key.properties")
+val keys = Properties().apply {
+    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
 }
 
 android {
@@ -10,6 +18,7 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -29,11 +38,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keyFile.exists()) {
+            create("release") {
+                storeFile = file(keys.getProperty("storeFile"))
+                storePassword = keys.getProperty("storePassword")
+                keyAlias = keys.getProperty("keyAlias")
+                keyPassword = keys.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without key.properties a release build is left unsigned. It is
+            // never signed with the debug key.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }
@@ -49,6 +69,8 @@ flutter {
 }
 
 dependencies {
+    // Needed by the reminder plugin.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Reads Hindi and Marathi signs; the plugin bundles only the Latin script.
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
 }

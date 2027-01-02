@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/text_store.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../community/data/community_server.dart';
+import '../../community/presentation/community_screen.dart';
+import '../../community/presentation/draft_controller.dart';
 import '../../explore/data/place_id_preferences.dart';
 import '../../explore/domain/explore_picks.dart';
 import '../../explore/domain/place_list.dart';
 import '../../explore/presentation/explore_screen.dart';
+import '../../saved/presentation/collections_controller.dart';
+import '../../saved/presentation/saved_screen.dart';
 import '../../trip/data/trip_store.dart';
+import '../../trip/presentation/active_trip_scope.dart';
 import '../../trip/presentation/plan_screen.dart';
 import '../../trip/presentation/trip_controller.dart';
-import 'coming_soon_screen.dart';
 import 'curved_dock.dart';
 import 'dock_item.dart';
 
@@ -24,6 +30,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   static const _plan = 0;
+  static const _community = 1;
   static const _home = 2;
   static const _explore = 3;
   int _selected = _home;
@@ -35,10 +42,18 @@ class _MainShellState extends State<MainShell> {
   );
 
   final _trips = TripController(TripPreferences());
+  final _savedPosts = PlaceList(PlaceIdPreferences('community.saved'));
+  final _drafts = DraftController(PreferencesTextStore(DraftController.key));
+  final _collections = CollectionsController(
+    PreferencesTextStore(CollectionsController.key),
+  );
 
   @override
   void dispose() {
     _trips.dispose();
+    _savedPosts.dispose();
+    _drafts.dispose();
+    _collections.dispose();
     _picks.dispose();
     super.dispose();
   }
@@ -55,7 +70,6 @@ class _MainShellState extends State<MainShell> {
       DockItem(labels.navExplore, Icons.explore_outlined),
       DockItem(labels.navSaved, Icons.bookmark_border),
     ];
-    final current = items[_selected];
     // Back returns to Home before it leaves the app.
     return PopScope(
       canPop: _selected == _home,
@@ -63,25 +77,36 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) _select(_home);
       },
       child: Scaffold(
-        // Home and Explore stay alive; trips live in their controller.
+        // Home and Explore stay alive. The others are rebuilt on each visit;
+        // what they keep lives in the controllers above.
         body: IndexedStack(
           index: switch (_selected) {
             _home => 0,
             _explore => 1,
-            _plan => 2,
-            _ => 3,
+            _ => 2,
           },
           children: [
-            widget.home,
+            ActiveTripScope(
+              controller: _trips,
+              onOpen: () => _select(_plan),
+              child: widget.home,
+            ),
             ExploreScreen(picks: _picks, onPlan: () => _select(_plan)),
-            if (_selected == _plan)
-              PlanScreen(controller: _trips, picks: _picks)
-            else
-              const SizedBox.shrink(),
-            if (const [_home, _explore, _plan].contains(_selected))
-              const SizedBox.shrink()
-            else
-              ComingSoonScreen(title: current.label, icon: current.icon),
+            switch (_selected) {
+              _plan => PlanScreen(controller: _trips, picks: _picks),
+              _community => CommunityScreen(
+                savedPosts: _savedPosts,
+                drafts: _drafts,
+              ),
+              _home || _explore => const SizedBox.shrink(),
+              _ => SavedScreen(
+                picks: _picks,
+                savedPosts: _savedPosts,
+                collections: _collections,
+                trips: _trips,
+                loadPosts: const CommunityServer().feed,
+              ),
+            },
           ],
         ),
         bottomNavigationBar: CurvedDock(

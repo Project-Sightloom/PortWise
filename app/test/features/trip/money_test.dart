@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navyrix/features/trip/domain/expense.dart';
 import 'package:navyrix/features/trip/domain/expense_splitter.dart';
-import 'package:navyrix/features/trip/domain/money.dart';
+import 'package:navyrix/core/money/money.dart';
 import 'package:navyrix/features/trip/domain/trip_budget.dart';
 
 void main() {

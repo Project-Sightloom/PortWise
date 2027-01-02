@@ -8,10 +8,16 @@ import '../../../shared/widgets/minute_ticker.dart';
 import '../../explore/data/user_location.dart';
 import '../../explore/domain/place.dart';
 import '../../explore/presentation/place_labels.dart';
+import '../../weather/domain/weather_area.dart';
+import '../../weather/presentation/trip_weather.dart';
+import '../data/reminder_scheduler.dart';
+import '../domain/leave_by.dart';
 import '../domain/route_planner.dart';
 import '../domain/trip.dart';
 import 'add_stop_sheet.dart';
 import 'expenses_section.dart';
+import 'own_place.dart';
+import 'reminder_control.dart';
 import 'route_plan_view.dart';
 import 'trip_controller.dart';
 import 'trip_labels.dart';
@@ -25,6 +31,7 @@ class ActiveTripView extends StatefulWidget {
     required this.places,
     this.locate = findUserLocation,
     this.clock = DateTime.now,
+    this.scheduler,
   });
 
   final TripController controller;
@@ -32,6 +39,7 @@ class ActiveTripView extends StatefulWidget {
   final List<Place> places;
   final Future<LatLng?> Function() locate;
   final DateTime Function() clock;
+  final ReminderScheduler? scheduler;
 
   @override
   State<ActiveTripView> createState() => _ActiveTripViewState();
@@ -40,6 +48,7 @@ class ActiveTripView extends StatefulWidget {
 class _ActiveTripViewState extends State<ActiveTripView> {
   bool _locating = false;
   bool _noLocation = false;
+  late final _scheduler = widget.scheduler ?? PhoneReminderScheduler();
 
   Future<void> _recalculate() async {
     setState(() {
@@ -82,7 +91,9 @@ class _ActiveTripViewState extends State<ActiveTripView> {
       question: labels.tripEndConfirm,
       action: labels.tripEnd,
     );
-    if (confirmed) widget.controller.end(widget.clock());
+    if (!confirmed) return;
+    await _scheduler.cancel();
+    widget.controller.end(widget.clock());
   }
 
   @override
@@ -98,6 +109,7 @@ class _ActiveTripViewState extends State<ActiveTripView> {
     final controller = widget.controller;
     final plan = planRoute(trip, now: now);
     final done = trip.remaining.isEmpty;
+    final full = trip.remaining.length >= maxTripStops;
     final late = plan.spareMinutes < 0;
     final next = plan.legs.firstOrNull;
     const gap = SizedBox(height: AppSpacing.section);
@@ -124,9 +136,22 @@ class _ActiveTripViewState extends State<ActiveTripView> {
           '${portTime(context, trip.allAboard, trip.portOffset)}',
         ),
         Text(
+          labels.tripLeaveBy(
+            portTime(context, leaveBy(trip, plan), trip.portOffset),
+          ),
+        ),
+        Text(
           labels.tripProgress('${trip.visited.length}', '${trip.stops.length}'),
         ),
         if (trip.paused) Text(labels.tripPaused),
+        ReminderControl(
+          on: trip.remind,
+          departure: leaveBy(trip, plan),
+          scheduler: _scheduler,
+          onChanged: controller.setRemind,
+          clock: widget.clock,
+        ),
+        TripWeather(area: tripArea(trip.ship), now: now, until: trip.allAboard),
         gap,
         Wrap(
           spacing: AppSpacing.small,
@@ -144,10 +169,18 @@ class _ActiveTripViewState extends State<ActiveTripView> {
               child: Text(trip.paused ? labels.tripResume : labels.tripPause),
             ),
             OutlinedButton(
-              onPressed: trip.remaining.length >= maxTripStops
-                  ? null
-                  : _addStop,
+              onPressed: full ? null : _addStop,
               child: Text(labels.tripAddStop),
+            ),
+            OutlinedButton(
+              onPressed: full
+                  ? null
+                  : () => addOwnPlace(
+                      context,
+                      near: trip.position,
+                      onAdded: controller.add,
+                    ),
+              child: Text(labels.tripOwnPlace),
             ),
             OutlinedButton(
               onPressed: _locating ? null : _recalculate,
@@ -201,7 +234,7 @@ class _ActiveTripViewState extends State<ActiveTripView> {
               title: Text(stop.name),
               subtitle: Text(labels.tripSkipped),
               trailing: TextButton(
-                onPressed: () => controller.restore(stop.id),
+                onPressed: full ? null : () => controller.restore(stop.id),
                 child: Text(labels.tripRestore),
               ),
             ),
@@ -215,6 +248,14 @@ class _ActiveTripViewState extends State<ActiveTripView> {
           ),
           icon: const Icon(Icons.add),
           label: Text(labels.expAdd),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pushNamed(
+            context,
+            AppRouter.currency,
+            arguments: ('USD', trip.budgetCurrency),
+          ),
+          child: Text(labels.curOpen),
         ),
         gap,
         TextButton(onPressed: () => _end(labels), child: Text(labels.tripEnd)),

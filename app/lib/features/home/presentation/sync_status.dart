@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import 'clock_text.dart';
 
-/// Reads the saved data again. No online sync exists yet, so it does not
-/// claim one.
+/// Reads the saved port details again. Weather and currency show their own
+/// time and refresh button.
 class SyncStatus extends StatelessWidget {
   const SyncStatus({
     super.key,

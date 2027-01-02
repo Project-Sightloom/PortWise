@@ -606,3 +606,39 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - Tests written in test/features/ar/ but NOT run. Native dependencies never built.
 - [ ] Not built: voice input, two-way conversation, translation history, emergency phrases (none verified), model removal screen, menu price conversion, radar, torch, zoom, Chinese/Japanese/Korean/Arabic sign reading.
 - [ ] Before release: check the release APK size and permissions, Google attribution design, Play data safety form (camera, precise location, ML Kit metrics). Release build still uses the debug signing key.
+
+## Phase 10 first part: Community and Saved - 2 January 2027 (analyze only; not built, not tested, not committed)
+
+- [x] Community tab: feed through a PostLoader (empty until a server exists), search, categories, verification status, save post, drafts kept on the device. Sample posts only in debug builds, labelled.
+- [x] Saved tab: saved places and posts, search, collections, past trips. Placeholder screen removed; all five tabs are real.
+- Decision: no local imitation of posting, replies, votes, reports, anonymity, rate limits or admin roles. The server must enforce them.
+- Tests written in test/features/community/ and saved/, main_shell_test updated; NOT run (owner: no testing for now).
+- [ ] Next: SQL for posts, moderation, rate limits and owner-only roles (row-level security), then posting and the admin console. Needs an owner-created Supabase test project to apply and test.
+- [ ] Not built: downloads and storage usage (Phase 11), bookmark backup, post translation, shared-trip copy.
+
+## Phase 10 server and admin, Phase 11, release setup - 2 January 2027 (analyze only; not built, not tested, not committed)
+- Owner order: write all code first, then create and connect Supabase.
+- Added: `20270102000500_portwise_community.sql` (posts, replies, votes, reports, blocks, rate limits, owner/moderator/verifier roles with expiry and TOTP, audit, account deletion) and `phase10_access.sql`. SQL never run.
+- Client: `core/server/`, community server + post screen, publish from drafts, `features/admin/`, delete account, SOS location/contacts/medical card/guides, return reminders, privacy and terms sections (notice version not raised; nothing released yet).
+- Release: signing reads untracked `app/android/key.properties` (storeFile, storePassword, keyAlias, keyPassword); without it release is unsigned, never debug-signed. Core library desugaring on.
+- Not built: port download packages, Ship Internet Mode, Smart Sync (no real port data or packages to download); admin data/corrections queues; appeals, restrictions, comment voting, photo upload.
+- Unverified: all of the above on device; SQL (incl. delete from auth.users); Hindi/Arabic text; Android build with new plugins; emergency screen tests with secure storage; osv-scanner and gitleaks not run on this change.
+
+## Audit of Phases 2-11 and fixes - 2 January 2027 (analyze only; not built, not tested, not committed)
+- Result: 2, 3, 7, 8, 9 coded for their core; 4 and 10 coded but need Supabase; 5 mostly not coded (weather, marine, currency, provider failover: owner postponed); 6 and 11 partly.
+- Added: port list and choice (`features/ports/`, 74 ports, codes checked against UN/LOCODE, offline time with daylight saving via `core/time/zone_offset.dart`), Home trip and spending card (`ActiveTripScope`), own places on the map for trips, interest filter for suggestions, show-large and remove-language in Translate, open official website, edit own post, post port field, unblock everyone, 7-day posting stop and its list, admin history, delete all device data, retry for unreadable storage, six help articles.
+- Fixed: route search now stops hopeless orders early (same result); reminders and "leave by" count the longer journey back (`leave_by.dart`); skipped stops cannot be restored past 8; notification icon and translated channel name; server `audit` operation had an ambiguous `target` column; permission text no longer mentions voice or contacts access.
+- Tests written, not run: `test/features/ports/port_test.dart`, two in `route_planner_test.dart`.
+- Still not built: weather/currency/marine, verified places and ports, photos, route line on the map, road routing, draft trips, voice input, translation history, phrases, menu price conversion, photo upload, comment voting, appeals, admin data queues, port downloads, Ship Internet Mode, Smart Sync, quiet hours, embassy/emergency numbers (need verified data), Home card reorder.
+- Unverified: everything above on a device; SQL never run; Hindi/Arabic text needs a native reader; gitleaks and osv-scanner not run on the uncommitted changes.
+
+## Phase 5 weather, sea and currency — 2 January 2027 (base 257af0b)
+
+- **Goal and progress:** coded with free keyless services only; no Supabase needed. Home shows weather and money for the chosen port, with a forecast/sea screen, a two-way converter and weather for the trip in progress.
+- **Decisions:** `core/data/live_data.dart` owns saving, age, failover, pauses after bad answers and shared requests. Forecast: Open-Meteo, then MET Norway. Sea: Open-Meteo only, no free worldwide backup found. Rates: Frankfurter, then ExchangeRate-API. Weather is reused for 35 minutes and rates for 6 hours. Old answers are labelled. Rates stay decimal text and round once, half up. Trips send the nearest listed port's position, or the ship area to 0.1 degree.
+- **Ports:** 155 (was 74). Names and positions from github.com/tayljordan/ports (MIT, NGA World Port Index 2019), added only where UN/LOCODE has the port. Its depths, tides and sizes are NOT used: depths grow as ports get smaller and one mean tide is 90 m. Do not import them.
+- **Moved:** `trip/domain/money.dart` to `core/money/money.dart`; `explore/data/website.dart` to `core/net/website.dart`.
+- **Verification:** `flutter analyze --no-pub` shows only the old account_controller info. Each of the five endpoints was called once from a script and returned the expected fields and every currency. Tests written in `test/core/live_data_test.dart`, `test/features/weather`, `test/features/currency`, `port_test.dart` but NOT run (owner's instruction). No build, no device or browser check. Hindi and Arabic not reviewed by a native reader.
+- **Risks:** Open-Meteo's free terms end if ads or subscriptions are added. MET Norway asks for contact details in the User-Agent; only the app ID is sent. Limits apply per user address, with no uptime promise.
+- **Remaining:** tides, official weather alerts, verified gate/terminal/local-rule details; shared server cache and provider monitoring after Supabase.
+- **Next:** owner approval to run tests and a debug build. Committed with Phases 10 and 11 on the owner's request before any of them were tested.

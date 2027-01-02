@@ -14,6 +14,12 @@ class SupabaseAccountRepository implements AccountRepository {
 
   static bool get configured => _url.isNotEmpty || _key.isNotEmpty;
 
+  static SupabaseClient? _opened;
+
+  /// The connected client, shared by the other server features. Null until
+  /// the account connection has been opened.
+  static SupabaseClient? get client => _opened;
+
   static Uri get _redirect => kIsWeb
       ? Uri.parse(Uri.base.origin).resolve(Uri.base.path)
       : Uri.parse(_callback);
@@ -44,6 +50,7 @@ class SupabaseAccountRepository implements AccountRepository {
         detectSessionInUriPredicate: _acceptCallback,
       ),
     );
+    _opened = sdk.client;
     return SupabaseAccountRepository._(sdk.client);
   }
 

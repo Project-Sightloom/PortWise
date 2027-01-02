@@ -99,12 +99,19 @@ RoutePlan planRoute(
     DateTime time,
     int closed,
   ) {
+    // Adding stops never closes fewer places or gets back earlier, so an order
+    // that is already no better than the best one is dropped.
+    if (best case final found?
+        when closed > bestClosed ||
+            (closed == bestClosed && !time.isBefore(found.backAt))) {
+      return;
+    }
     if (left.isEmpty) {
       final home = roughMinutes(at, trip.ship, trip.mode);
       final backAt = time.add(Duration(minutes: home));
       if (best == null ||
           closed < bestClosed ||
-          (closed == bestClosed && backAt.isBefore(best!.backAt))) {
+          backAt.isBefore(best!.backAt)) {
         bestClosed = closed;
         best = RoutePlan(
           legs: List.of(legs),

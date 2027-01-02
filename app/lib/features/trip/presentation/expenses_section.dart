@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
-import '../domain/money.dart';
+import '../../../core/money/money.dart';
 import '../domain/trip.dart';
 import '../domain/trip_budget.dart';
 import 'trip_labels.dart';

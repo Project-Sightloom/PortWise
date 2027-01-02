@@ -13,6 +13,7 @@ import '../data/ml_kit_translation_engine.dart';
 import '../data/speaker.dart';
 import '../domain/translate_languages.dart';
 import '../domain/translation_engine.dart';
+import 'downloaded_languages.dart';
 import 'translation_result.dart';
 
 class TranslatorScreen extends StatefulWidget {
@@ -240,6 +241,8 @@ class _TranslatorScreenState extends State<TranslatorScreen> {
                           Clipboard.setData(ClipboardData(text: result)),
                     ),
                   ],
+                  gap,
+                  DownloadedLanguages(engine: _engine),
                   gap,
                   Text(
                     labels.trPrivacy,

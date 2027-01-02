@@ -23,3 +23,18 @@ The private decision function is reserved for a future trusted review service. U
 - With separate controlled accounts, confirm signup, duplicate registration handling, denied domains including lookalikes, wrong and expired codes, recovery and Google return. Never record passwords or codes.
 - Save a full name, switch between visitor and seafarer and verify the rank clears for visitors. Sign out and switch accounts. No previous name or review state may appear.
 - Request twice, withdraw and try the obsolete request identifier in the controlled reviewer harness. It must not change a later request. Confirm the same result after changing the applicant name or role. Test revoked sessions and direct client attempts to update a decision.
+
+## Community, moderation and admin (not applied or tested anywhere yet)
+
+1. After the account migration, apply [the community migration](migrations/20270102000500_portwise_community.sql) and run [its denial checks](tests/phase10_access.sql) in a disposable database.
+2. In Auth enable TOTP multi-factor sign-in. Every admin action requires it.
+3. Create your own account in the app and complete the profile. Then, once, in the SQL editor, make yourself the owner (replace the email):
+
+```sql
+insert into pw_private.owner(user_id)
+select id from auth.users where email = 'YOUR_EMAIL';
+```
+
+4. The Admin console then appears in Settings. It asks for the authenticator code, then lets you review sailors and reports and grant the moderator or verification roles.
+
+Open before public launch: a verification method for sailors, a web page for account deletion requests (Google Play requires one), moderation contact and retention periods.

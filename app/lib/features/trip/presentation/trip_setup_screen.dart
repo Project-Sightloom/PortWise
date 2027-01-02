@@ -2,6 +2,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/storage/text_store.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
@@ -11,11 +12,13 @@ import '../../explore/domain/explore_picks.dart';
 import '../../explore/domain/place.dart';
 import '../../explore/presentation/number_choice.dart';
 import '../../explore/presentation/place_labels.dart';
-import '../domain/money.dart';
+import '../../ports/presentation/port_choice.dart';
+import '../../../core/money/money.dart';
 import '../domain/route_planner.dart';
 import '../domain/trip.dart';
 import '../domain/trip_stop.dart';
 import '../domain/trip_suggester.dart';
+import 'own_place.dart';
 import 'route_plan_view.dart';
 import 'trip_controller.dart';
 
@@ -28,6 +31,7 @@ class TripSetupScreen extends StatefulWidget {
     required this.places,
     this.locate = findUserLocation,
     this.clock = DateTime.now,
+    this.port,
   });
 
   final TripController controller;
@@ -35,12 +39,19 @@ class TripSetupScreen extends StatefulWidget {
   final List<Place> places;
   final Future<LatLng?> Function() locate;
   final DateTime Function() clock;
+  final PortChoice? port;
 
   @override
   State<TripSetupScreen> createState() => _TripSetupScreenState();
 }
 
 class _TripSetupScreenState extends State<TripSetupScreen> {
+  late final _port =
+      widget.port ?? PortChoice(PreferencesTextStore(PortChoice.key));
+
+  /// Places the user marked on the map for this trip.
+  final List<Place> _own = [];
+  final Set<PlaceCategory> _interests = {};
   LatLng? _ship;
   bool _locating = false;
   bool _noLocation = false;
@@ -59,7 +70,22 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
   List<TripStop> get _stops => [
     for (final place in widget.places)
       if (widget.picks.trip.contains(place.id)) TripStop.fromPlace(place),
+    for (final place in _own) TripStop.fromPlace(place),
   ];
+
+  @override
+  void dispose() {
+    if (widget.port == null) _port.dispose();
+    super.dispose();
+  }
+
+  void _remove(String id) {
+    if (_own.any((place) => place.id == id)) {
+      setState(() => _own.removeWhere((place) => place.id == id));
+    } else {
+      widget.picks.trip.toggle(id);
+    }
+  }
 
   /// The trip as entered so far, or null until the ship and time are set.
   Trip? _draft(DateTime now) {
@@ -68,15 +94,22 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
     if (ship == null || time == null) return null;
     final stops = _stops;
     final known = stops.map((stop) => stop.utcOffset).nonNulls.firstOrNull;
-    final offset = known ?? now.timeZoneOffset;
-    final today = now.toUtc().add(offset);
-    final allAboard = DateTime.utc(
+    // The stops say where this trip is; a port chosen earlier may be old.
+    final port = known == null ? _port.value : null;
+    final current = known ?? port?.offsetAt(now) ?? now.timeZoneOffset;
+    final today = now.toUtc().add(current);
+    final deadline = DateTime.utc(
       today.year,
       today.month,
       today.day + _day,
       time.hour,
       time.minute,
-    ).subtract(offset).subtract(Duration(minutes: _shipAhead));
+    );
+    // The clocks may change between now and the deadline.
+    final offset = port?.offsetAt(deadline.subtract(current)) ?? current;
+    final allAboard = deadline
+        .subtract(offset)
+        .subtract(Duration(minutes: _shipAhead));
     final names = {
       for (final name in _companions.split(','))
         if (name.trim().isNotEmpty && name.trim() != me) name.trim(),
@@ -89,7 +122,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
       mode: _mode,
       bufferMinutes: _buffer ?? 0,
       portOffset: offset,
-      portOffsetKnown: known != null,
+      portOffsetKnown: known != null || port?.offsetAt(now) != null,
       people: [me, ...names],
       budgetMinor: parseAmount(_budget, _currency),
       budgetCurrency: _currency,
@@ -111,9 +144,6 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
   }
 
   void _pickOnMap() {
-    final near = _stops
-        .where((stop) => stop.latitude != null && stop.longitude != null)
-        .firstOrNull;
     Navigator.pushNamed(
       context,
       AppRouter.startMap,
@@ -121,14 +151,27 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
         (LatLng point) {
           if (mounted) setState(() => _ship = point);
         },
-        _ship ??
-            (near == null ? null : LatLng(near.latitude!, near.longitude!)),
+        _near,
       ),
     );
   }
 
+  /// Where to open the map: the ship, else the first stop with a position.
+  LatLng? get _near {
+    final stop = _stops
+        .where((stop) => stop.latitude != null && stop.longitude != null)
+        .firstOrNull;
+    return _ship ??
+        (stop == null ? null : LatLng(stop.latitude!, stop.longitude!));
+  }
+
   void _suggest(Trip draft) {
-    final chosen = suggestStops(draft, widget.places, now: widget.clock());
+    final chosen = suggestStops(
+      draft,
+      widget.places,
+      now: widget.clock(),
+      interests: _interests,
+    );
     setState(() => _noSuggestion = chosen.isEmpty);
     for (final stop in chosen) {
       if (!widget.picks.trip.contains(stop.id)) {
@@ -151,7 +194,7 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
         title: labels.tripSetup,
         actions: const [SosButton()],
         child: ListenableBuilder(
-          listenable: widget.picks.trip,
+          listenable: Listenable.merge([widget.picks.trip, _port]),
           builder: (context, _) => _form(labels),
         ),
       ),
@@ -206,6 +249,27 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
         if (_ship != null) Text(labels.tripShipSet),
         gap,
         heading(labels.tripAllAboard),
+        if (stops.every((stop) => stop.utcOffset == null)) ...[
+          Text(switch (_port.value) {
+            final port? => labels.tripZoneFrom(port.name),
+            null => labels.tripZoneUnknown,
+          }),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: _port.loading || _port.failed
+                  ? null
+                  : () => Navigator.pushNamed(
+                      context,
+                      AppRouter.port,
+                      arguments: _port,
+                    ),
+              child: Text(
+                _port.value == null ? labels.portChoose : labels.portChange,
+              ),
+            ),
+          ),
+        ],
         Wrap(
           spacing: AppSpacing.small,
           children: [
@@ -307,9 +371,21 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
             trailing: IconButton(
               tooltip: labels.tripRemoveStop,
               icon: const Icon(Icons.close),
-              onPressed: () => widget.picks.trip.toggle(stop.id),
+              onPressed: () => _remove(stop.id),
             ),
           ),
+        OutlinedButton.icon(
+          onPressed: () => addOwnPlace(
+            context,
+            near: _near,
+            onAdded: (place) {
+              if (mounted) setState(() => _own.add(place));
+            },
+          ),
+          icon: const Icon(Icons.add_location_alt_outlined),
+          label: Text(labels.tripOwnPlace),
+        ),
+        if (_own.isNotEmpty) Text(labels.tripOwnNote),
         if (priced.isNotEmpty)
           Text(
             labels.tripEntryEstimate(
@@ -318,11 +394,31 @@ class _TripSetupScreenState extends State<TripSetupScreen> {
           ),
         if (stops.length > priced.length)
           Text(labels.tripEntryUnknown('${stops.length - priced.length}')),
-        TextButton.icon(
-          onPressed: draft == null || passed ? null : () => _suggest(draft),
-          icon: const Icon(Icons.auto_fix_high_outlined),
-          label: Text(labels.tripSuggest),
-        ),
+        if (widget.places.isNotEmpty) ...[
+          gap,
+          Text(labels.tripInterests),
+          Wrap(
+            spacing: AppSpacing.small,
+            children: [
+              for (final category in PlaceCategory.values)
+                if (widget.places.any((place) => place.category == category))
+                  FilterChip(
+                    label: Text(categoryLabel(labels, category)),
+                    selected: _interests.contains(category),
+                    onSelected: (on) => setState(
+                      () => on
+                          ? _interests.add(category)
+                          : _interests.remove(category),
+                    ),
+                  ),
+            ],
+          ),
+          TextButton.icon(
+            onPressed: draft == null || passed ? null : () => _suggest(draft),
+            icon: const Icon(Icons.auto_fix_high_outlined),
+            label: Text(labels.tripSuggest),
+          ),
+        ],
         if (draft == null) Text(labels.tripSuggestNeeds),
         if (_noSuggestion) Text(labels.tripSuggestNone),
         if (tooMany) Text(labels.tripTooMany('$maxTripStops')),

@@ -1,4 +1,4 @@
-import 'money.dart';
+import '../../../core/money/money.dart';
 
 enum ExpenseCategory { taxi, food, tickets, shopping, other }
 

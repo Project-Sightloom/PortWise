@@ -24,6 +24,9 @@ class MlKitTranslationEngine implements TranslationEngine {
       _models.downloadModel(language, isWifiRequired: wifiOnly);
 
   @override
+  Future<void> remove(String language) => _models.deleteModel(language);
+
+  @override
   Future<String> translate(String text, String from, String to) async {
     final translator = OnDeviceTranslator(
       sourceLanguage: _language(from),

@@ -4,6 +4,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../../../core/net/website.dart';
 import '../domain/explore_picks.dart';
 import '../domain/place.dart';
 import 'info_section.dart';
@@ -73,6 +74,22 @@ class PlaceDetailsScreen extends StatelessWidget {
               title: labels.officialLink,
               lines: [place.officialLink ?? labels.notKnown],
             ),
+            if (secureWebsite(place.officialLink) case final link?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    if (!await openWebsite(link)) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(labels.linkFailed)),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(labels.linkOpen),
+                ),
+              ),
             InfoSection(
               title: labels.sailorReviews,
               lines: [

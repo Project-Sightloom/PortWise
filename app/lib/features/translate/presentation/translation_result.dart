@@ -4,6 +4,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/speaker.dart';
 import '../domain/translate_languages.dart';
+import 'large_text_view.dart';
 
 /// A machine translation with its warning, credit and playback.
 class TranslationResult extends StatefulWidget {
@@ -38,6 +39,10 @@ class _TranslationResultState extends State<TranslationResult> {
     if (mounted) setState(() => _noVoice = !spoken);
   }
 
+  TextDirection get _direction => rightToLeftLanguages.contains(widget.language)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
@@ -53,9 +58,7 @@ class _TranslationResultState extends State<TranslationResult> {
               child: SelectableText(
                 widget.text,
                 style: theme.textTheme.headlineSmall,
-                textDirection: rightToLeftLanguages.contains(widget.language)
-                    ? TextDirection.rtl
-                    : TextDirection.ltr,
+                textDirection: _direction,
               ),
             ),
             const SizedBox(height: AppSpacing.small),
@@ -75,6 +78,15 @@ class _TranslationResultState extends State<TranslationResult> {
                   label: Text(labels.trSlow),
                   selected: _slow,
                   onSelected: (value) => setState(() => _slow = value),
+                ),
+                TextButton.icon(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) =>
+                        LargeTextView(text: widget.text, direction: _direction),
+                  ),
+                  icon: const Icon(Icons.fullscreen),
+                  label: Text(labels.trShowLarge),
                 ),
                 TextButton.icon(
                   onPressed: () async {
