@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/member_profile.dart';
 import 'account_repository.dart';
+import 'session_storage.dart';
 
 class SupabaseAccountRepository implements AccountRepository {
   SupabaseAccountRepository._(this._client);
@@ -15,6 +16,7 @@ class SupabaseAccountRepository implements AccountRepository {
   static bool get configured => _url.isNotEmpty || _key.isNotEmpty;
 
   static SupabaseClient? _opened;
+  static final _storage = kIsWeb ? null : SessionStorage(Uri.parse(_url).host);
 
   /// The connected client, shared by the other server features. Null until
   /// the account connection has been opened.
@@ -37,16 +39,19 @@ class SupabaseAccountRepository implements AccountRepository {
   static Future<AccountRepository> open() async {
     if (!RegExp(r'^https://[a-z0-9]+\.supabase\.co$').hasMatch(_url) ||
         !_key.startsWith('sb_publishable_') ||
-        (kIsWeb && Uri.base.scheme != 'https' && Uri.base.host != 'localhost')) {
+        (kIsWeb &&
+            Uri.base.scheme != 'https' &&
+            Uri.base.host != 'localhost')) {
       throw AccountIssue.unavailable;
     }
     final sdk = await Supabase.initialize(
       url: _url,
       publishableKey: _key,
       debug: false,
-      authOptions: const FlutterAuthClientOptions(
+      authOptions: FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
-        persistSession: false,
+        persistSession: !kIsWeb,
+        localStorage: _storage,
         detectSessionInUriPredicate: _acceptCallback,
       ),
     );
@@ -65,7 +70,8 @@ class SupabaseAccountRepository implements AccountRepository {
       if (identity.provider != 'google') continue;
       final data = identity.identityData;
       final name = data?['full_name'] ?? data?['name'];
-      if (data?['email_verified'] == true && name is String &&
+      if (data?['email_verified'] == true &&
+          name is String &&
           MemberProfile.validName(name)) {
         return name.trim();
       }
@@ -75,8 +81,11 @@ class SupabaseAccountRepository implements AccountRepository {
 
   @override
   Stream<String?> get sessions => _client.auth.onAuthStateChange
-      .where((event) => event.event == AuthChangeEvent.signedIn ||
-          event.event == AuthChangeEvent.signedOut)
+      .where(
+        (event) =>
+            event.event == AuthChangeEvent.signedIn ||
+            event.event == AuthChangeEvent.signedOut,
+      )
       .map((event) => event.session?.user.id);
 
   Future<T> _guard<T>(Future<T> Function() work) async {
@@ -148,19 +157,29 @@ class SupabaseAccountRepository implements AccountRepository {
   });
 
   @override
-  Future<void> signOut() => _client.auth.signOut(scope: SignOutScope.local);
+  Future<void> signOut() async {
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } finally {
+      await _storage?.removePersistedSession();
+    }
+  }
 
-  Future<MemberProfile> _call(String operation, [Map<String, dynamic>? fields]) =>
-      _guard(() async {
-        final id = userId;
-        if (id == null) throw AccountIssue.denied;
-        final row = await _client.rpc<Map<String, dynamic>>(
+  Future<MemberProfile> _call(
+    String operation, [
+    Map<String, dynamic>? fields,
+  ]) => _guard(() async {
+    final id = userId;
+    if (id == null) throw AccountIssue.denied;
+    final row = await _client
+        .rpc<Map<String, dynamic>>(
           'portwise_account',
           params: {'operation': operation, ...?fields},
-        ).timeout(const Duration(seconds: 12));
-        if (id != userId) throw AccountIssue.denied;
-        return MemberProfile.fromServer(row, id);
-      });
+        )
+        .timeout(const Duration(seconds: 12));
+    if (id != userId) throw AccountIssue.denied;
+    return MemberProfile.fromServer(row, id);
+  });
 
   @override
   Future<MemberProfile> read() => _call('read');

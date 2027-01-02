@@ -9,7 +9,7 @@ import 'domain/member_profile.dart';
 enum AccountNotice { codeSent, passwordChanged, saved, browser }
 
 class AccountController extends ChangeNotifier {
-  AccountController({AccountRepository? repository}) : _repository = repository;
+  AccountController({this._repository, this.allowSample = false});
 
   AccountRepository? _repository;
   StreamSubscription<String?>? _events;
@@ -24,8 +24,10 @@ class AccountController extends ChangeNotifier {
   MemberProfile? get profile => _profile;
   bool get busy => _busy;
   bool get sample => _sample;
-  bool get canSample => kDebugMode && !configured;
-  bool get configured => _repository != null || SupabaseAccountRepository.configured;
+  final bool allowSample;
+  bool get canSample => allowSample && kDebugMode && !configured;
+  bool get configured =>
+      _repository != null || SupabaseAccountRepository.configured;
   bool get connected => _repository != null;
   bool get signedIn => _sample || _repository?.userId != null;
   String? get suggestedName => _repository?.suggestedName;
@@ -64,19 +66,22 @@ class AccountController extends ChangeNotifier {
     await _run(() async {
       final api = _repository ??= await SupabaseAccountRepository.open();
       if (_closed) return;
-      _events = api.sessions.listen((id) {
-        if (id != api.userId) return;
-        if (_profile?.id != id) _profile = null;
-        if (!_busy && id != null) {
-          unawaited(refresh());
-        } else {
+      _events = api.sessions.listen(
+        (id) {
+          if (id != api.userId) return;
+          if (_profile?.id != id) _profile = null;
+          if (!_busy && id != null) {
+            unawaited(refresh());
+          } else {
+            _emit();
+          }
+        },
+        onError: (Object error) {
+          _profile = null;
+          _issue = AccountIssue.unavailable;
           _emit();
-        }
-      }, onError: (Object error) {
-        _profile = null;
-        _issue = AccountIssue.unavailable;
-        _emit();
-      });
+        },
+      );
       if (api.userId != null) _profile = await api.read();
     });
   }
@@ -173,7 +178,9 @@ class AccountController extends ChangeNotifier {
 
   Future<void> verification({required bool withdraw}) => _run(() async {
     final current = _profile;
-    if (current == null || !current.complete || !current.seafarer ||
+    if (current == null ||
+        !current.complete ||
+        !current.seafarer ||
         current.review != (withdraw ? Review.pending : Review.none)) {
       throw AccountIssue.denied;
     }

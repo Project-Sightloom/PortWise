@@ -4,7 +4,7 @@ import 'package:navyrix/features/account/domain/member_profile.dart';
 
 void main() {
   test('Offline sample cannot self-approve or transfer a review', () async {
-    final account = AccountController();
+    final account = AccountController(allowSample: true);
     addTearDown(account.dispose);
     account.startSample();
     expect(account.signedIn, isTrue);

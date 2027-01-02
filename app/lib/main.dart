@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,10 +31,16 @@ Future<void> main() async {
   );
   final guest = OnboardingController(LocalOnboardingRepository());
   final account = AccountController();
+  // Both the first onboarding and cold starts reach this point.
+  void connectWhenReady() {
+    if (guest.step != LaunchStep.home) return;
+    guest.removeListener(connectWhenReady);
+    unawaited(account.connect());
+  }
+
+  guest.addListener(connectWhenReady);
   runApp(
     PortWiseApp(controller: appearance, onboarding: guest, account: account),
   );
   await Future.wait([appearance.restore(preferences.read), guest.restore()]);
-  // Returning OAuth callbacks can arrive after an OS process restart.
-  if (guest.step == LaunchStep.home) await account.connect();
 }

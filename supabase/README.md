@@ -13,7 +13,7 @@ Phase 4 source for a dedicated test project. No hosted database or provider conf
 
 ## Session and review boundaries
 
-Session tokens stay in memory. A restart normally requires signing in again. Supabase manages the temporary PKCE verifier across browser redirects. Profile and review status come from the server. Only a confirmed, allowed email with a current session can access the account RPC. The current user comes from the authenticated request. The RPC accepts no client-supplied owner ID, verified flag or administrative role.
+Android uses secure storage to restore the Supabase session until sign-out or expiry. Web sessions stay in memory. Supabase manages the temporary PKCE verifier across browser redirects. Profile and review status come from the server. Only a confirmed, allowed email with a current session can access the account RPC. The current user comes from the authenticated request. The RPC accepts no client-supplied owner ID, verified flag or administrative role.
 
 The private decision function is reserved for a future trusted review service. Use synthetic test identities only. Do not collect ID documents. Approval of real people needs an agreed verification method and reviewer controls. Before public account rollout complete the [release checklist](../docs/legal-release.md), including account deletion, the public request URL, retention, privacy review and abuse monitoring. Authentication alone does not enable community posting.
 
