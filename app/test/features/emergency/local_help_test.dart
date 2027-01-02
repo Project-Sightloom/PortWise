@@ -19,6 +19,9 @@ void main() {
         expect(line, matches(RegExp(r'^\+?[0-9]{2,15}$')), reason: row.country);
       }
     }
+    expect(emergencyLines['AX']!.fire, '112');
+    expect(emergencyLines['GL']!.police, '701448');
+    expect(emergencyLines['GL']!.ambulance, isNull);
     expect(emergencyRegions['SS'], 'South Sudan');
     expect(emergencyLines.containsKey('SS'), isFalse);
   });
