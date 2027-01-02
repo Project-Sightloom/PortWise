@@ -595,3 +595,14 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - Tests written in test/features/trip/ but NOT run (owner: no testing for now). main_shell_test not re-run.
 - [ ] Not built: trip notification (Phase 11), road routing and route line on map, several saved drafts or upcoming trips, solo/group and interest choices as separate settings (suggestions ignore interests in the UI), currency conversion.
 - [ ] Legal/translation review: new Hindi and Arabic text unchecked. Trip data and companion names are stored on the phone; privacy text not yet updated.
+
+## Phase 9 AR camera, translation and sensors - 2 January 2027 (analyze only; not built, not tested, committed and pushed)
+
+- [x] Translator (`features/translate/`): 29 languages, detect, swap, download models (Wi-Fi unless allowed), read aloud, copy. Opened from Explore.
+- [x] Scan a sign or menu: one photo, Latin or Devanagari script, photo deleted after reading, text reviewed before translating.
+- [x] AR camera (`features/ar/`): photography warning, nearby labels, pin with turn arrow, radius, list fallback; no arrows without a reliable compass or accurate position. Android only for arrows.
+- Decision: no return-to-gate arrow, because no verified gate data exists (`docs/features/ar-camera.md`). No ARCore.
+- Change: ACCESS_FINE_LOCATION added (AR needs it); Android may now offer precise location on the map too. Privacy text added in en/hi/ar; notice version not raised.
+- Tests written in test/features/ar/ but NOT run. Native dependencies never built.
+- [ ] Not built: voice input, two-way conversation, translation history, emergency phrases (none verified), model removal screen, menu price conversion, radar, torch, zoom, Chinese/Japanese/Korean/Arabic sign reading.
+- [ ] Before release: check the release APK size and permissions, Google attribution design, Play data safety form (camera, precise location, ML Kit metrics). Release build still uses the debug signing key.

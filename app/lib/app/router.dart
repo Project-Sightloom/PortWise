@@ -2,6 +2,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/account/account_controller.dart';
+import '../features/ar/presentation/ar_screen.dart';
 import '../features/account/presentation/account_screen.dart';
 import '../features/emergency/presentation/emergency_screen.dart';
 import '../features/explore/domain/place.dart';
@@ -17,6 +18,8 @@ import '../features/onboarding/presentation/launch_gate.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/main_shell.dart';
+import '../features/translate/presentation/scan_screen.dart';
+import '../features/translate/presentation/translator_screen.dart';
 import '../features/trip/presentation/expense_screen.dart';
 import '../features/trip/presentation/start_map_screen.dart';
 import '../features/trip/presentation/trip_controller.dart';
@@ -30,6 +33,9 @@ abstract final class AppRouter {
   static const tripSetup = '/trip-setup';
   static const startMap = '/start-map';
   static const expense = '/expense';
+  static const translate = '/translate';
+  static const scan = '/scan';
+  static const ar = '/ar';
 
   static const privacy = '/privacy';
   static const terms = '/terms';
@@ -98,6 +104,16 @@ abstract final class AppRouter {
           return null;
         }
         screen = ExpenseScreen(controller: arguments);
+      case translate:
+        screen = const TranslatorScreen();
+      case scan:
+        final arguments = settings.arguments;
+        if (arguments is! ValueChanged<String>) return null;
+        screen = ScanScreen(onText: arguments);
+      case ar:
+        final arguments = settings.arguments;
+        if (arguments is! (List<Place>, ExplorePicks)) return null;
+        screen = ArScreen(places: arguments.$1, picks: arguments.$2);
       default:
         return null;
     }

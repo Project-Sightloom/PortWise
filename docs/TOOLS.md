@@ -57,3 +57,12 @@ Background only; where it differs from the sections above, the sections above ar
 - video_player 2.14.1 (pub.dev, Flutter team, BSD-3-Clause): plays the bundled splash video. Free, no account, no network use for bundled files. Brings video_player_android 2.13.1, video_player_web 2.4.0, video_player_avfoundation 2.12.6. Remove with `flutter pub remove video_player`.
 - flutter_map 8.4.0 (BSD-3-Clause) and latlong2 0.10.1 (Apache-2.0), added 1 January 2027: show OpenStreetMap tiles in Explore. Free, no account or key. Tile use follows operations.osmfoundation.org/policies/tiles (app id sent as User-Agent, visible credit, no offline download; best-effort service, no guarantee). Remove with `flutter pub remove flutter_map latlong2`.
 - geolocator 14.2.0 (MIT, Baseflow), added 1 January 2027: approximate location to centre the map. Free. Android uses Google Play services location when present. Permission: ACCESS_COARSE_LOCATION only; position is not stored or sent. Remove with `flutter pub remove geolocator` and delete the manifest permission.
+
+## App dependencies added 2 January 2027 (Phase 9)
+
+Versions, licences and publishers checked on pub.dev that day. Not yet built or run. Remove with `flutter pub remove <name>` and delete the matching manifest entries.
+
+- camera 0.12.2 (flutter.dev, BSD-3-Clause): sign scanning and AR preview. Permission CAMERA; the plugin's audio and storage permissions are removed in the manifest.
+- sensors_plus 7.1.1 (fluttercommunity.dev, BSD-3-Clause): compass heading for AR arrows. No permission.
+- google_mlkit_translation, google_mlkit_text_recognition, google_mlkit_language_id 1.0.3 (flutter-ml.dev, MIT community wrappers): on-device translation, OCR and language detection, plus `com.google.mlkit:text-recognition-devanagari:16.0.1`. Free, no key. Google's ML Kit terms apply: translations must show Google attribution, and the SDK may send usage metrics. They add to APK size (not measured). minSdk 21.
+- flutter_tts 4.2.5 (eyedeadevelopment.com, MIT): read aloud with the phone's voices. No permission.

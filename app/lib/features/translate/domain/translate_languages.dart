@@ -1,0 +1,35 @@
+/// Languages offered for translation, each written in its own script so the
+/// list reads the same in every app language.
+const translateLanguages = <String, String>{
+  'en': 'English',
+  'hi': 'हिन्दी',
+  'bn': 'বাংলা',
+  'gu': 'ગુજરાતી',
+  'kn': 'ಕನ್ನಡ',
+  'mr': 'मराठी',
+  'ta': 'தமிழ்',
+  'te': 'తెలుగు',
+  'ur': 'اردو',
+  'ar': 'العربية',
+  'de': 'Deutsch',
+  'el': 'Ελληνικά',
+  'es': 'Español',
+  'fa': 'فارسی',
+  'fr': 'Français',
+  'id': 'Bahasa Indonesia',
+  'it': 'Italiano',
+  'ja': '日本語',
+  'ko': '한국어',
+  'ms': 'Bahasa Melayu',
+  'nl': 'Nederlands',
+  'pt': 'Português',
+  'ru': 'Русский',
+  'sw': 'Kiswahili',
+  'th': 'ไทย',
+  'tl': 'Tagalog',
+  'tr': 'Türkçe',
+  'vi': 'Tiếng Việt',
+  'zh': '中文',
+};
+
+const rightToLeftLanguages = {'ar', 'fa', 'ur'};

@@ -25,6 +25,8 @@ class DocumentScreen extends StatelessWidget {
             (l.stored, l.storedText),
             (l.account, l.accountPrivacy),
             (l.mapTitle, l.mapPrivacy),
+            (l.arTitle, l.arPrivacy),
+            (l.trTitle, l.trPrivacy),
             (l.control, l.controlText),
             (l.support, l.supportText),
           ]

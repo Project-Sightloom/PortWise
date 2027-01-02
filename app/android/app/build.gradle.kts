@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Reads Hindi and Marathi signs; the plugin bundles only the Latin script.
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+}

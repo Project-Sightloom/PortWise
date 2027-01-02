@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
@@ -88,7 +88,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
         body: ReadingBody(
           title: labels.navExplore,
           actions: const [SosButton()],
-          child: _body(labels),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRouter.translate),
+                icon: const Icon(Icons.translate),
+                label: Text(labels.trTitle),
+              ),
+              const SizedBox(height: AppSpacing.section),
+              _body(labels),
+            ],
+          ),
         ),
         bottomNavigationBar: trip.count == 0
             ? null
@@ -150,6 +162,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
           icon: const Icon(Icons.map_outlined),
           label: Text(labels.showMap),
         ),
+        if (!kIsWeb)
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRouter.ar,
+              arguments: (found, widget.picks),
+            ),
+            icon: const Icon(Icons.view_in_ar_outlined),
+            label: Text(labels.arTitle),
+          ),
         const SizedBox(height: AppSpacing.section),
         TextField(
           decoration: InputDecoration(
