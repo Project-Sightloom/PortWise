@@ -26,14 +26,17 @@ class VerificationQueue extends StatelessWidget {
         return ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text('${row['name']}'),
-          subtitle: Wrap(
-            children: verified
-                ? [decide('revoked', labels.adminRevoke)]
-                : [
-                    decide('verified', labels.adminApprove),
-                    decide('rejected', labels.adminReject),
-                  ],
-          ),
+          // The server refuses a review of one's own identity.
+          subtitle: row['own'] == true
+              ? Text(labels.adminOwnRequest)
+              : Wrap(
+                  children: verified
+                      ? [decide('revoked', labels.adminRevoke)]
+                      : [
+                          decide('verified', labels.adminApprove),
+                          decide('rejected', labels.adminReject),
+                        ],
+                ),
         );
       },
     );

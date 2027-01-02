@@ -88,3 +88,5 @@ All free, without an account or key. Terms read that day. Nothing about the user
 - MET Norway Locationforecast 2.0 (backup): CC BY 4.0, credit link shown, app ID sent as User-Agent.
 - Frankfurter v2 (central bank reference rates) and ExchangeRate-API open endpoint (backup, credit link required).
 - github.com/tayljordan/ports v2.0.0 (MIT): port names and positions only. Notice bundled in `app/assets/licenses/WorldPortData.txt`.
+
+- Supabase CLI 3.8.0 (github.com/supabase/cli, MIT), run with `npx supabase@3.8.0`, 2 January 2027: applies migrations and sign-in settings. Free. Login token kept by the CLI on the laptop; revoke it in the Supabase account settings.

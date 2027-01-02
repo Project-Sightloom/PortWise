@@ -36,11 +36,11 @@ create index portwise_review_queue on pw_private.verifications(requested_at)
 -- Invalidate even if a concurrent first save takes the ON CONFLICT path.
 create function pw_private.reset_review()
 returns trigger language plpgsql security invoker set search_path = ''
-as $
+as $$
 begin
   delete from pw_private.verifications where user_id = new.user_id;
   return new;
-end $;
+end $$;
 revoke all on function pw_private.reset_review() from public, anon, authenticated;
 create trigger reset_review after update of full_name, kind on pw_private.profiles
   for each row when (old.full_name is distinct from new.full_name

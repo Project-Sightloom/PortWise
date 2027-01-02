@@ -499,6 +499,7 @@
   "adminVerifications": "Sailor verification",
   "adminApprove": "Approve",
   "adminReject": "Reject",
+  "adminOwnRequest": "Another reviewer must check this.",
   "adminRevoke": "Revoke",
   "adminRoles": "Role and access management",
   "adminEmail": "Member's exact email",

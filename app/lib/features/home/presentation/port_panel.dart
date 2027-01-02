@@ -90,15 +90,20 @@ class PortPanel extends StatelessWidget {
         spacing: AppSpacing.small,
         runSpacing: AppSpacing.small,
         children: [
-          if (onChoose != null)
+          if (onChoose != null) ...[
             FilledButton(
               onPressed: onChoose,
               child: Text(labels.portChoose, textAlign: TextAlign.center),
             ),
-          OutlinedButton(
-            onPressed: onRetry,
-            child: Text(labels.retry, textAlign: TextAlign.center),
-          ),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(labels.retry, textAlign: TextAlign.center),
+            ),
+          ] else
+            FilledButton(
+              onPressed: onRetry,
+              child: Text(labels.retry, textAlign: TextAlign.center),
+            ),
           if (!failed && onSample != null)
             TextButton(
               onPressed: onSample,

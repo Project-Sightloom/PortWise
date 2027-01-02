@@ -24,9 +24,9 @@ The private decision function is reserved for a future trusted review service. U
 - Save a full name, switch between visitor and seafarer and verify the rank clears for visitors. Sign out and switch accounts. No previous name or review state may appear.
 - Request twice, withdraw and try the obsolete request identifier in the controlled reviewer harness. It must not change a later request. Confirm the same result after changing the applicant name or role. Test revoked sessions and direct client attempts to update a decision.
 
-## Community, moderation and admin (not applied or tested anywhere yet)
+## Community, moderation and admin
 
-1. After the account migration, apply [the community migration](migrations/20270102000500_portwise_community.sql) and run [its denial checks](tests/phase10_access.sql) in a disposable database.
+1. After the account migration, apply [the community migration](migrations/20270102000500_portwise_community.sql), then [the own-review change](migrations/20270102000600_portwise_own_review.sql) and [the more-owners change](migrations/20270102000700_portwise_more_owners.sql), and run [its denial checks](tests/phase10_access.sql) in a disposable database.
 2. In Auth enable TOTP multi-factor sign-in. Every admin action requires it.
 3. Create your own account in the app and complete the profile. Then, once, in the SQL editor, make yourself the owner (replace the email):
 

@@ -14,7 +14,8 @@ val keys = Properties().apply {
 
 android {
     namespace = "com.portwise.navyrix"
-    compileSdk = flutter.compileSdkVersion
+    // The reminder plugin needs 37. Flutter still asks for 36.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

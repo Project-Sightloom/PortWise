@@ -76,8 +76,9 @@ RoutePlan planRoute(
   List<TripStop>? stops,
   LatLng? start,
 }) {
-  final wanted = [...stops ?? (trip.returning ? [] : trip.remaining)]
-    ..sort((a, b) => a.id.compareTo(b.id));
+  final wanted = <TripStop>[
+    ...stops ?? (trip.returning ? const [] : trip.remaining),
+  ]..sort((a, b) => a.id.compareTo(b.id));
   final placed = [
     for (final stop in wanted)
       if (stop.latitude != null && stop.longitude != null) stop,

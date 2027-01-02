@@ -79,7 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
     _checkedAt = widget.clock();
   }
 
-  void _retry() => setState(_read);
+  void _retry() {
+    if (_choice.failed) _choice.load();
+    setState(_read);
+  }
 
   void _showSample() => setState(() {
     _repository = const PortRepository(SamplePortLocalStore());

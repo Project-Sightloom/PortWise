@@ -1,0 +1,19 @@
+# Only the settings PortWise depends on. Everything else stays as it is in the
+# hosted project. Preview with `supabase config diff` before pushing.
+project_id = "portwise"
+
+[auth]
+site_url = "com.portwise.navyrix://auth/callback"
+additional_redirect_urls = ["com.portwise.navyrix://auth/callback"]
+enable_anonymous_sign_ins = false
+minimum_password_length = 12
+
+# Allows only the email providers listed in pw_private.email_domains.
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/portwise_before_signup"
+
+# Every admin action needs an authenticator code.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

@@ -462,6 +462,7 @@
   "adminVerifications": "नाविक सत्यापन",
   "adminApprove": "स्वीकार करें",
   "adminReject": "अस्वीकार करें",
+  "adminOwnRequest": "इसकी जाँच किसी दूसरे समीक्षक को करनी होगी।",
   "adminRevoke": "रद्द करें",
   "adminRoles": "भूमिका और पहुँच प्रबंधन",
   "adminEmail": "सदस्य का सही ईमेल",

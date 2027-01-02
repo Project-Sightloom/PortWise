@@ -642,3 +642,29 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - **Risks:** Open-Meteo's free terms end if ads or subscriptions are added. MET Norway asks for contact details in the User-Agent; only the app ID is sent. Limits apply per user address, with no uptime promise.
 - **Remaining:** tides, official weather alerts, verified gate/terminal/local-rule details; shared server cache and provider monitoring after Supabase.
 - **Next:** owner approval to run tests and a debug build. Committed with Phases 10 and 11 on the owner's request before any of them were tested.
+
+## Supabase connection - started 2 January 2027
+
+- Fixed before first use: `reset_review` in the account migration was quoted with `$` instead of `$$`, so the migration could not run. The fixed SQL now runs on the hosted project.
+- Plan: free project in Mumbai, both migrations through the official Supabase CLI 3.8.0 (MIT, run with npx), denial checks, then Google sign-in. No password or secret is pasted into chat or the repository.
+- Email codes need custom SMTP: free projects created after 3 June 2026 cannot edit email templates with the built-in sender, and it mails only team members.
+- Done: hosted project PortWise (Mumbai, free). Both migrations applied; phase4 and phase10 denial checks passed; 14 private tables all with row-level security; outside calls reach only the public feed.
+- Done: sign-in settings in `supabase/config.toml` pushed (12-character passwords, app return address, email-provider hook, no anonymous sign-in).
+- App values are in `app/supabase.local.json` (ignored by Git). Run with `flutter run --dart-define-from-file=supabase.local.json`.
+- The Supabase MCP server was not added: read-only, and the CLI does the same work.
+- Next: owner creates the Google OAuth client and enters it in Supabase; then owner row, admin second factor, and a device test. Email codes wait for SMTP.
+- Google provider enabled by the owner; Google accepts the return address. No real sign-in yet, so the client secret is unproven.
+
+## First test run and device build of Phases 5, 10 and 11 - 2 January 2027
+
+- Bugs found by the tests and fixed: `route_planner.dart` inferred `List<dynamic>`, which the analyzer accepted and the compiler refused; Home had no main button, and Retry did not reread the saved port, when that port could not be read.
+- Build fix: `compileSdk = 37` (flutter_local_notifications and core-ktx need it). minSdk and targetSdk unchanged.
+- Verification: 112 tests passed; analyze shows only the old account_controller info; debug arm64 APK built with the Supabase values, installed over the old build on an Android 17 phone and opened on Home with no Flutter error in the log.
+- READ_EXTERNAL_STORAGE (implied by the camera plugin) removed; absent from the second build installed on the phone.
+- Not checked on the device: sign-in, weather and currency screens, community, admin, SOS dialling, reminders, translation. No release build.
+- Watch: flutter_tts still applies the old Kotlin plugin, which future Flutter versions will refuse.
+- Google sign-in and profile save work on the phone against the live project. The single account was made the owner.
+- Owner reports that the admin page opened on the phone after the authenticator step.
+- Owner saw "You are not allowed to do that" in the admin console. Replayed with the owner's live second-factor session: all five lists load. The only verification request is the owner's own, and `decide` refuses self-review by design, so tapping Approve or Reject there is the likely trigger. The page wrongly offers those buttons. Owner chose a note on the row. Migration `20270102000600_portwise_own_review.sql` (applied live) adds `own` to each row; the app shows `adminOwnRequest` (en/hi/ar) instead of buttons. Self-approval is still refused. 116 tests passed, phase10 access test passed, new build installed and opened; the note itself not yet seen on the phone.
+- Owner asked for a second owner account. Migration `20270102000700_portwise_more_owners.sql` applied live. Owner rows are added by hand; account details stay out of Git.
+- Next: try weather, currency, community and reminders on the phone.

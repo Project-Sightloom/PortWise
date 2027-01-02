@@ -462,6 +462,7 @@
   "adminVerifications": "توثيق البحارة",
   "adminApprove": "قبول",
   "adminReject": "رفض",
+  "adminOwnRequest": "يجب أن يراجع هذا الطلب مراجع آخر.",
   "adminRevoke": "إلغاء",
   "adminRoles": "إدارة الأدوار والصلاحيات",
   "adminEmail": "البريد الإلكتروني للعضو",
