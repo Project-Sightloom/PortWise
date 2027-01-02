@@ -50,6 +50,7 @@ class _ContactsSectionState extends State<ContactsSection> {
     return ListenableBuilder(
       listenable: _contacts,
       builder: (context, _) => Column(
+        spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(

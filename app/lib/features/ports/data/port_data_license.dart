@@ -7,5 +7,8 @@ void registerPortDataLicense() {
     yield LicenseEntryWithLineBreaks(const [
       'Worldwide Maritime Ports Dataset',
     ], await rootBundle.loadString('assets/licenses/WorldPortData.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'GOV.UK · GeoNames',
+    ], await rootBundle.loadString('assets/licenses/Directory.txt'));
   });
 }

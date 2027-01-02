@@ -7,6 +7,7 @@ import '../domain/place_query.dart';
 String categoryLabel(AppLocalizations labels, PlaceCategory category) =>
     switch (category) {
       PlaceCategory.attraction => labels.catAttractions,
+      PlaceCategory.locality => labels.catLocality,
       PlaceCategory.food => labels.catFood,
       PlaceCategory.shopping => labels.catShopping,
       PlaceCategory.transport => labels.catTransport,
@@ -21,6 +22,7 @@ String categoryLabel(AppLocalizations labels, PlaceCategory category) =>
 
 IconData categoryIcon(PlaceCategory category) => switch (category) {
   PlaceCategory.attraction => Icons.museum_outlined,
+  PlaceCategory.locality => Icons.location_city_outlined,
   PlaceCategory.food => Icons.restaurant_outlined,
   PlaceCategory.shopping => Icons.storefront_outlined,
   PlaceCategory.transport => Icons.directions_bus_outlined,
@@ -54,7 +56,7 @@ String priceLabel(AppLocalizations labels, int? price) => switch (price) {
 /// Category, price and, only when known, distance.
 String placeSummary(AppLocalizations labels, Place place) => [
   categoryLabel(labels, place.category),
-  priceLabel(labels, place.priceUsd),
+  if (place.priceUsd != null) priceLabel(labels, place.priceUsd),
   if (place.distanceKm case final km?) labels.distanceKm('$km'),
 ].join(' · ');
 

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
-import '../../../shared/widgets/status_panel.dart';
+import 'local_help.dart';
 import 'contacts_section.dart';
 import 'emergency_guides.dart';
 import 'location_section.dart';
@@ -19,14 +19,7 @@ class EmergencyScreen extends StatelessWidget {
     return Scaffold(
       body: ReadingBody(
         title: labels.helpTitle,
-        intro: StatusPanel(
-          icon: Icon(
-            Icons.phone_disabled_outlined,
-            color: theme.colorScheme.error,
-          ),
-          title: labels.noContacts,
-          message: labels.noCalls,
-        ),
+        intro: const LocalHelp(),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.section),
           child: Column(
@@ -46,9 +39,19 @@ class EmergencyScreen extends StatelessWidget {
               ],
               const LocationSection(),
               const SizedBox(height: AppSpacing.screen),
-              const ContactsSection(),
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: ContactsSection(),
+                ),
+              ),
               const SizedBox(height: AppSpacing.screen),
-              const MedicalCardSection(),
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: MedicalCardSection(),
+                ),
+              ),
               const EmergencyGuides(),
             ],
           ),

@@ -82,6 +82,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/places.json
     - assets/licenses/
     - assets/branding/portwise.png
     - assets/splash/portwise-splash.png

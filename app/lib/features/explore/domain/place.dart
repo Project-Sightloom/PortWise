@@ -2,6 +2,7 @@ import 'place_review.dart';
 
 enum PlaceCategory {
   attraction,
+  locality,
   food,
   shopping,
   transport,
@@ -56,7 +57,7 @@ class Place {
   /// The price as charged there, with its currency.
   final String? localPrice;
 
-  /// Distance from the selected gate.
+  /// Straight-line distance from the port reference point.
   final double? distanceKm;
 
   /// Both null when the position is unknown; such a place gets no map pin.
