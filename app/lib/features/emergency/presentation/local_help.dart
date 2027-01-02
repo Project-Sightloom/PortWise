@@ -199,7 +199,9 @@ class _LocalHelpState extends State<LocalHelp> {
                       : _code == 'IQ-KR'
                       ? 'IQ'
                       : port?.countryCode;
-                  if (region == null || !emergencyLines.containsKey(region)) {
+                  if (region == null ||
+                      region == _code ||
+                      !emergencyRegions.containsKey(region)) {
                     return const SizedBox.shrink();
                   }
                   return OutlinedButton(
@@ -218,6 +220,7 @@ class _LocalHelpState extends State<LocalHelp> {
               ),
             if (entry != null) ...[
               if (_code == 'TN') Text(l.sosTunisia),
+              if (_code == 'GN') Text(l.sosGuinea),
               if (_code == 'SA') Text(l.sosSaudi),
               for (final (icon, label, number) in [
                 (Icons.local_police_outlined, l.sosPolice, entry.police),
