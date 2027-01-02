@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../explore/domain/trip_selection.dart';
+import '../../explore/data/place_id_preferences.dart';
+import '../../explore/domain/explore_picks.dart';
+import '../../explore/domain/place_list.dart';
 import '../../explore/presentation/explore_screen.dart';
+import '../../trip/data/trip_store.dart';
+import '../../trip/presentation/plan_screen.dart';
+import '../../trip/presentation/trip_controller.dart';
 import 'coming_soon_screen.dart';
 import 'curved_dock.dart';
 import 'dock_item.dart';
@@ -18,16 +23,23 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  static const _plan = 0;
   static const _home = 2;
   static const _explore = 3;
   int _selected = _home;
 
-  /// Held here so picks survive switching tabs.
-  final _trip = TripSelection();
+  /// Held here so picks survive switching tabs, and saved on the device.
+  final _picks = ExplorePicks(
+    trip: PlaceList(PlaceIdPreferences(PlaceIdPreferences.trip)),
+    saved: PlaceList(PlaceIdPreferences(PlaceIdPreferences.saved)),
+  );
+
+  final _trips = TripController(TripPreferences());
 
   @override
   void dispose() {
-    _trip.dispose();
+    _trips.dispose();
+    _picks.dispose();
     super.dispose();
   }
 
@@ -51,17 +63,22 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) _select(_home);
       },
       child: Scaffold(
-        // Home and Explore stay alive; the rest are placeholders.
+        // Home and Explore stay alive; trips live in their controller.
         body: IndexedStack(
           index: switch (_selected) {
             _home => 0,
             _explore => 1,
-            _ => 2,
+            _plan => 2,
+            _ => 3,
           },
           children: [
             widget.home,
-            ExploreScreen(trip: _trip),
-            if (_selected == _home || _selected == _explore)
+            ExploreScreen(picks: _picks, onPlan: () => _select(_plan)),
+            if (_selected == _plan)
+              PlanScreen(controller: _trips, picks: _picks)
+            else
+              const SizedBox.shrink(),
+            if (const [_home, _explore, _plan].contains(_selected))
               const SizedBox.shrink()
             else
               ComingSoonScreen(title: current.label, icon: current.icon),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/place.dart';
-import '../domain/trip_selection.dart';
+import '../domain/place_list.dart';
 import 'place_labels.dart';
 
 /// Summary of a tapped pin. Returns true when full details are wanted.
@@ -11,7 +11,7 @@ class PlaceSheet extends StatelessWidget {
   const PlaceSheet({super.key, required this.place, required this.trip});
 
   final Place place;
-  final TripSelection trip;
+  final PlaceList trip;
 
   @override
   Widget build(BuildContext context) {

@@ -6,7 +6,8 @@ import '../../../core/config/map_tiles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../domain/map_area.dart';
 import '../domain/place.dart';
-import '../domain/trip_selection.dart';
+import '../domain/place_list.dart';
+import 'map_attribution.dart';
 import 'place_labels.dart';
 
 /// OpenStreetMap with one pin per place whose position is known. With the
@@ -21,7 +22,7 @@ class PlacesMap extends StatelessWidget {
   });
 
   final List<Place> places;
-  final TripSelection trip;
+  final PlaceList trip;
   final ValueChanged<Place> onSelect;
   final LatLng? user;
 
@@ -95,21 +96,7 @@ class PlacesMap extends StatelessWidget {
             ),
           ],
         ),
-        // The credit must stay visible on the map.
-        Align(
-          alignment: Alignment.bottomRight,
-          child: ColoredBox(
-            color: theme.colorScheme.surface,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.small / 2),
-              child: Text(
-                MapTiles.attribution,
-                textDirection: TextDirection.ltr,
-                style: theme.textTheme.labelSmall,
-              ),
-            ),
-          ),
-        ),
+        const MapAttribution(),
       ],
     );
   }

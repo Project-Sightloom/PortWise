@@ -4,10 +4,16 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 
 class MyTripBar extends StatelessWidget {
-  const MyTripBar({super.key, required this.count, required this.onClear});
+  const MyTripBar({
+    super.key,
+    required this.count,
+    required this.onClear,
+    this.onPlan,
+  });
 
   final int count;
   final VoidCallback onClear;
+  final VoidCallback? onPlan;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +38,8 @@ class MyTripBar extends StatelessWidget {
               ),
             ),
             TextButton(onPressed: onClear, child: Text(labels.clearTrip)),
+            if (onPlan != null)
+              FilledButton(onPressed: onPlan, child: Text(labels.tripPlan)),
           ],
         ),
       ),

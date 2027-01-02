@@ -8,7 +8,7 @@ import '../../../shared/widgets/sos_button.dart';
 import '../data/user_location.dart';
 import '../domain/map_area.dart';
 import '../domain/place.dart';
-import '../domain/trip_selection.dart';
+import '../domain/explore_picks.dart';
 import 'place_sheet.dart';
 import 'places_map.dart';
 
@@ -16,12 +16,12 @@ class MapScreen extends StatefulWidget {
   const MapScreen({
     super.key,
     required this.places,
-    required this.trip,
+    required this.picks,
     this.locate = findUserLocation,
   });
 
   final List<Place> places;
-  final TripSelection trip;
+  final ExplorePicks picks;
   final Future<LatLng?> Function() locate;
 
   @override
@@ -36,13 +36,13 @@ class _MapScreenState extends State<MapScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => PlaceSheet(place: place, trip: widget.trip),
+      builder: (_) => PlaceSheet(place: place, trip: widget.picks.trip),
     );
     if (details != true || !mounted) return;
     await Navigator.pushNamed(
       context,
       AppRouter.place,
-      arguments: (place, widget.trip),
+      arguments: (place, widget.picks),
     );
   }
 
@@ -96,7 +96,7 @@ class _MapScreenState extends State<MapScreen> {
                 Expanded(
                   child: PlacesMap(
                     places: widget.places,
-                    trip: widget.trip,
+                    trip: widget.picks.trip,
                     user: user,
                     onSelect: _select,
                   ),

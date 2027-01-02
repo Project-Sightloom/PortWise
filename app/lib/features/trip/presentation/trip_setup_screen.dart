@@ -1,0 +1,350 @@
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/reading_body.dart';
+import '../../../shared/widgets/sos_button.dart';
+import '../../explore/data/user_location.dart';
+import '../../explore/domain/explore_picks.dart';
+import '../../explore/domain/place.dart';
+import '../../explore/presentation/number_choice.dart';
+import '../../explore/presentation/place_labels.dart';
+import '../domain/money.dart';
+import '../domain/route_planner.dart';
+import '../domain/trip.dart';
+import '../domain/trip_stop.dart';
+import '../domain/trip_suggester.dart';
+import 'route_plan_view.dart';
+import 'trip_controller.dart';
+
+/// Preferences for a new trip, with a live check that it gets back in time.
+class TripSetupScreen extends StatefulWidget {
+  const TripSetupScreen({
+    super.key,
+    required this.controller,
+    required this.picks,
+    required this.places,
+    this.locate = findUserLocation,
+    this.clock = DateTime.now,
+  });
+
+  final TripController controller;
+  final ExplorePicks picks;
+  final List<Place> places;
+  final Future<LatLng?> Function() locate;
+  final DateTime Function() clock;
+
+  @override
+  State<TripSetupScreen> createState() => _TripSetupScreenState();
+}
+
+class _TripSetupScreenState extends State<TripSetupScreen> {
+  LatLng? _ship;
+  bool _locating = false;
+  bool _noLocation = false;
+  int _day = 0;
+  TimeOfDay? _time;
+
+  /// Ship time minus port time, in minutes.
+  int _shipAhead = 0;
+  int? _buffer = 60;
+  TravelMode _mode = TravelMode.taxi;
+  String _budget = '';
+  String _currency = 'INR';
+  String _companions = '';
+  bool _noSuggestion = false;
+
+  List<TripStop> get _stops => [
+    for (final place in widget.places)
+      if (widget.picks.trip.contains(place.id)) TripStop.fromPlace(place),
+  ];
+
+  /// The trip as entered so far, or null until the ship and time are set.
+  Trip? _draft(DateTime now) {
+    final ship = _ship;
+    final time = _time;
+    if (ship == null || time == null) return null;
+    final stops = _stops;
+    final known = stops.map((stop) => stop.utcOffset).nonNulls.firstOrNull;
+    final offset = known ?? now.timeZoneOffset;
+    final today = now.toUtc().add(offset);
+    final allAboard = DateTime.utc(
+      today.year,
+      today.month,
+      today.day + _day,
+      time.hour,
+      time.minute,
+    ).subtract(offset).subtract(Duration(minutes: _shipAhead));
+    final names = {
+      for (final name in _companions.split(','))
+        if (name.trim().isNotEmpty && name.trim() != me) name.trim(),
+    };
+    return Trip(
+      id: '${now.microsecondsSinceEpoch}',
+      ship: ship,
+      allAboard: allAboard,
+      stops: stops,
+      mode: _mode,
+      bufferMinutes: _buffer ?? 0,
+      portOffset: offset,
+      portOffsetKnown: known != null,
+      people: [me, ...names],
+      budgetMinor: parseAmount(_budget, _currency),
+      budgetCurrency: _currency,
+    );
+  }
+
+  Future<void> _useLocation() async {
+    setState(() {
+      _locating = true;
+      _noLocation = false;
+    });
+    final point = await widget.locate();
+    if (!mounted) return;
+    setState(() {
+      _locating = false;
+      _noLocation = point == null;
+      _ship = point ?? _ship;
+    });
+  }
+
+  void _pickOnMap() {
+    final near = _stops
+        .where((stop) => stop.latitude != null && stop.longitude != null)
+        .firstOrNull;
+    Navigator.pushNamed(
+      context,
+      AppRouter.startMap,
+      arguments: (
+        (LatLng point) {
+          if (mounted) setState(() => _ship = point);
+        },
+        _ship ??
+            (near == null ? null : LatLng(near.latitude!, near.longitude!)),
+      ),
+    );
+  }
+
+  void _suggest(Trip draft) {
+    final chosen = suggestStops(draft, widget.places, now: widget.clock());
+    setState(() => _noSuggestion = chosen.isEmpty);
+    for (final stop in chosen) {
+      if (!widget.picks.trip.contains(stop.id)) {
+        widget.picks.trip.toggle(stop.id);
+      }
+    }
+  }
+
+  void _start(Trip draft) {
+    widget.controller.start(draft);
+    widget.picks.trip.clear();
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context);
+    return Scaffold(
+      body: ReadingBody(
+        title: labels.tripSetup,
+        actions: const [SosButton()],
+        child: ListenableBuilder(
+          listenable: widget.picks.trip,
+          builder: (context, _) => _form(labels),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(AppLocalizations labels) {
+    final theme = Theme.of(context);
+    final now = widget.clock();
+    final stops = _stops;
+    final draft = _draft(now);
+    final tooMany = stops.length > maxTripStops;
+    final passed = draft != null && !draft.allAboard.isAfter(now.toUtc());
+    final plan = draft == null || stops.isEmpty || tooMany || passed
+        ? null
+        : planRoute(draft, now: now);
+    final badBudget =
+        _budget.trim().isNotEmpty && parseAmount(_budget, _currency) == null;
+    final priced = stops.map((stop) => stop.priceUsd).nonNulls;
+    const gap = SizedBox(height: AppSpacing.section);
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.small),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: theme.textTheme.titleMedium),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        heading(labels.tripShip),
+        Wrap(
+          spacing: AppSpacing.small,
+          runSpacing: AppSpacing.small,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _locating ? null : _useLocation,
+              icon: const Icon(Icons.my_location),
+              label: Text(labels.tripUseLocation),
+            ),
+            OutlinedButton.icon(
+              onPressed: _pickOnMap,
+              icon: const Icon(Icons.map_outlined),
+              label: Text(labels.tripPickOnMap),
+            ),
+          ],
+        ),
+        if (_locating) const LinearProgressIndicator(),
+        if (_noLocation) Text(labels.tripNoLocation),
+        if (_ship != null) Text(labels.tripShipSet),
+        gap,
+        heading(labels.tripAllAboard),
+        Wrap(
+          spacing: AppSpacing.small,
+          children: [
+            for (final (day, text) in [
+              labels.tripToday,
+              labels.tripTomorrow,
+              labels.tripInTwoDays,
+            ].indexed)
+              ChoiceChip(
+                label: Text(text),
+                selected: _day == day,
+                onSelected: (_) => setState(() => _day = day),
+              ),
+          ],
+        ),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final time = await showTimePicker(
+              context: context,
+              initialTime: _time ?? const TimeOfDay(hour: 18, minute: 0),
+            );
+            if (time != null && mounted) setState(() => _time = time);
+          },
+          icon: const Icon(Icons.schedule),
+          label: Text(_time?.format(context) ?? labels.tripChooseTime),
+        ),
+        DropdownButtonFormField<int>(
+          initialValue: _shipAhead,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: labels.tripShipTime),
+          items: [
+            for (var minutes = -180; minutes <= 180; minutes += 30)
+              DropdownMenuItem(
+                value: minutes,
+                child: Text(
+                  minutes == 0
+                      ? labels.tripSameAsPort
+                      : labels.tripMinutes(
+                          minutes > 0 ? '+$minutes' : '$minutes',
+                        ),
+                ),
+              ),
+          ],
+          onChanged: (value) => setState(() => _shipAhead = value ?? 0),
+        ),
+        gap,
+        heading(labels.tripBuffer),
+        NumberChoice(
+          value: _buffer,
+          presets: const [30, 60, 90, 120],
+          anyLabel: labels.tripMinutes('0'),
+          presetLabel: (value) => labels.tripMinutes('$value'),
+          customLabel: labels.tripCustomMinutes,
+          onChanged: (value) => setState(() => _buffer = value),
+        ),
+        gap,
+        heading(labels.tripTravelBy),
+        Wrap(
+          spacing: AppSpacing.small,
+          children: [
+            for (final mode in TravelMode.values)
+              ChoiceChip(
+                label: Text(travelLabel(labels, mode)),
+                selected: _mode == mode,
+                onSelected: (_) => setState(() => _mode = mode),
+              ),
+          ],
+        ),
+        gap,
+        TextFormField(
+          decoration: InputDecoration(
+            labelText: labels.tripBudget,
+            errorText: badBudget ? labels.tripBadAmount : null,
+          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (value) => setState(() => _budget = value),
+        ),
+        DropdownButtonFormField<String>(
+          initialValue: _currency,
+          decoration: InputDecoration(labelText: labels.tripCurrency),
+          items: [
+            for (final code in currencyDecimals.keys)
+              DropdownMenuItem(value: code, child: Text(code)),
+          ],
+          onChanged: (value) => setState(() => _currency = value ?? 'INR'),
+        ),
+        TextFormField(
+          decoration: InputDecoration(labelText: labels.tripCompanions),
+          maxLength: 200,
+          onChanged: (value) => _companions = value,
+        ),
+        gap,
+        heading(labels.tripStops),
+        if (stops.isEmpty) Text(labels.tripNoStops),
+        for (final stop in stops)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(stop.name),
+            trailing: IconButton(
+              tooltip: labels.tripRemoveStop,
+              icon: const Icon(Icons.close),
+              onPressed: () => widget.picks.trip.toggle(stop.id),
+            ),
+          ),
+        if (priced.isNotEmpty)
+          Text(
+            labels.tripEntryEstimate(
+              '${priced.fold(0, (sum, price) => sum + price)}',
+            ),
+          ),
+        if (stops.length > priced.length)
+          Text(labels.tripEntryUnknown('${stops.length - priced.length}')),
+        TextButton.icon(
+          onPressed: draft == null || passed ? null : () => _suggest(draft),
+          icon: const Icon(Icons.auto_fix_high_outlined),
+          label: Text(labels.tripSuggest),
+        ),
+        if (draft == null) Text(labels.tripSuggestNeeds),
+        if (_noSuggestion) Text(labels.tripSuggestNone),
+        if (tooMany) Text(labels.tripTooMany('$maxTripStops')),
+        if (passed) Text(labels.tripPastDeadline),
+        if (plan != null) ...[
+          gap,
+          heading(labels.tripRoute),
+          RoutePlanView(
+            plan: plan,
+            portOffset: draft!.portOffset,
+            portOffsetKnown: draft.portOffsetKnown,
+          ),
+          if (!plan.feasible) Text(labels.tripNotFeasible),
+        ],
+        gap,
+        FilledButton(
+          onPressed: plan == null || !plan.feasible || badBudget
+              ? null
+              : () => _start(draft!),
+          child: Text(labels.tripStart),
+        ),
+      ],
+    );
+  }
+}

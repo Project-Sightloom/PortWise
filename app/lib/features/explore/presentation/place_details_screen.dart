@@ -4,23 +4,28 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/reading_body.dart';
 import '../../../shared/widgets/sos_button.dart';
+import '../domain/explore_picks.dart';
 import '../domain/place.dart';
-import '../domain/trip_selection.dart';
+import 'info_section.dart';
+import 'place_actions.dart';
 import 'place_labels.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
   const PlaceDetailsScreen({
     super.key,
     required this.place,
-    required this.trip,
+    required this.picks,
   });
 
   final Place place;
-  final TripSelection trip;
+  final ExplorePicks picks;
 
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context);
+    final opens = place.opensAt;
+    final closes = place.closesAt;
+    final verified = place.verifiedOn;
     return Scaffold(
       body: ReadingBody(
         title: place.name,
@@ -29,20 +34,64 @@ class PlaceDetailsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(placeSummary(labels, place)),
-            const SizedBox(height: AppSpacing.section),
             if (place.sample) Text(labels.sampleNotice),
             const SizedBox(height: AppSpacing.section),
-            ListenableBuilder(
-              listenable: trip,
-              builder: (context, _) => FilledButton(
-                onPressed: () => trip.toggle(place.id),
-                child: Text(
-                  trip.contains(place.id)
-                      ? labels.removeFromTrip
-                      : labels.addToTrip,
-                  textAlign: TextAlign.center,
-                ),
-              ),
+            PlaceActions(place: place, picks: picks),
+            // No licensed photos are available yet.
+            InfoSection(title: labels.photos, lines: [labels.noPhoto]),
+            InfoSection(
+              title: labels.price,
+              lines: [priceLabel(labels, place.priceUsd), ?place.localPrice],
+            ),
+            InfoSection(
+              title: labels.openingHours,
+              lines: [
+                opens == null || closes == null
+                    ? labels.notKnown
+                    : opens == closes
+                    ? labels.openAllDay
+                    : '${clockLabel(context, opens)} – '
+                          '${clockLabel(context, closes)}',
+              ],
+            ),
+            InfoSection(
+              title: labels.gettingThere,
+              lines: [
+                for (final entry in place.travelMinutes.entries)
+                  '${travelLabel(labels, entry.key)}: '
+                      '${labels.aboutMinutes('${entry.value}')}',
+                ?place.directions,
+                if (place.travelMinutes.isEmpty && place.directions == null)
+                  labels.notKnown,
+              ],
+            ),
+            InfoSection(
+              title: labels.pickupPoint,
+              lines: [place.pickup ?? labels.notKnown],
+            ),
+            InfoSection(
+              title: labels.officialLink,
+              lines: [place.officialLink ?? labels.notKnown],
+            ),
+            InfoSection(
+              title: labels.sailorReviews,
+              lines: [
+                for (final review in place.reviews)
+                  '${review.author}: ${review.text}',
+                if (place.reviews.isEmpty) labels.noReviews,
+              ],
+            ),
+            InfoSection(
+              title: labels.sourceHeading,
+              lines: [
+                place.source ?? labels.notKnown,
+                verified == null
+                    ? labels.notVerified
+                    : labels.verifiedDate(
+                        MaterialLocalizations.of(context)
+                            .formatMediumDate(verified),
+                      ),
+              ],
             ),
           ],
         ),

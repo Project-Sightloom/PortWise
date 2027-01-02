@@ -1,10 +1,11 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/account/account_controller.dart';
 import '../features/account/presentation/account_screen.dart';
 import '../features/emergency/presentation/emergency_screen.dart';
 import '../features/explore/domain/place.dart';
-import '../features/explore/domain/trip_selection.dart';
+import '../features/explore/domain/explore_picks.dart';
 import '../features/explore/presentation/map_screen.dart';
 import '../features/explore/presentation/place_details_screen.dart';
 import '../features/help/presentation/help_screen.dart';
@@ -16,12 +17,19 @@ import '../features/onboarding/presentation/launch_gate.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/main_shell.dart';
+import '../features/trip/presentation/expense_screen.dart';
+import '../features/trip/presentation/start_map_screen.dart';
+import '../features/trip/presentation/trip_controller.dart';
+import '../features/trip/presentation/trip_setup_screen.dart';
 
 abstract final class AppRouter {
   static const emergency = '/emergency';
   static const help = '/help';
   static const place = '/place';
   static const map = '/map';
+  static const tripSetup = '/trip-setup';
+  static const startMap = '/start-map';
+  static const expense = '/expense';
 
   static const privacy = '/privacy';
   static const terms = '/terms';
@@ -64,12 +72,32 @@ abstract final class AppRouter {
         screen = const HelpScreen();
       case map:
         final arguments = settings.arguments;
-        if (arguments is! (List<Place>, TripSelection)) return null;
-        screen = MapScreen(places: arguments.$1, trip: arguments.$2);
+        if (arguments is! (List<Place>, ExplorePicks)) return null;
+        screen = MapScreen(places: arguments.$1, picks: arguments.$2);
       case place:
         final arguments = settings.arguments;
-        if (arguments is! (Place, TripSelection)) return null;
-        screen = PlaceDetailsScreen(place: arguments.$1, trip: arguments.$2);
+        if (arguments is! (Place, ExplorePicks)) return null;
+        screen = PlaceDetailsScreen(place: arguments.$1, picks: arguments.$2);
+      case tripSetup:
+        final arguments = settings.arguments;
+        if (arguments is! (TripController, ExplorePicks, List<Place>)) {
+          return null;
+        }
+        screen = TripSetupScreen(
+          controller: arguments.$1,
+          picks: arguments.$2,
+          places: arguments.$3,
+        );
+      case startMap:
+        final arguments = settings.arguments;
+        if (arguments is! (ValueChanged<LatLng>, LatLng?)) return null;
+        screen = StartMapScreen(onPicked: arguments.$1, near: arguments.$2);
+      case expense:
+        final arguments = settings.arguments;
+        if (arguments is! TripController || arguments.active == null) {
+          return null;
+        }
+        screen = ExpenseScreen(controller: arguments);
       default:
         return null;
     }

@@ -577,3 +577,21 @@ Skill details, sources and commits: [docs/TOOLS.md](docs/TOOLS.md). Full name li
 - [x] Owner decision: OpenStreetMap, map held to 100 miles around the user's location (mapRadiusMiles). Replaces the port-area idea above for now.
 - [x] Location asked when the map opens; refused or unavailable keeps the old view of the places.
 - [ ] No tests for the area calculation or location states (owner: no testing for now). Play data safety form must list approximate location before release.
+
+## Phase 7 completion - 1 January 2027 (analyze only; not built, not tested, committed and pushed)
+
+- [x] Categories, budget/distance/visit-time filters with custom values, open now or at a time, travel mode, recommended, checked recently, offline, saved only; sort nearest/cheapest/popular.
+- [x] Place details: price, hours, travel estimates, pickup, link, reviews, source; save, copy to share, show on map, suggest correction (shows developer contact).
+- [x] My Trip and Saved kept on the device.
+- Connect real data by passing a PlaceLoader to ExploreScreen (data/place_loader.dart). Sample places are invented.
+- [ ] Not built: real photos (none licensed), AR camera (roadmap Phase 9), gate/start selection, port/city directory beyond place data. No tests written (owner: no testing for now).
+
+## Phase 8 trip planner and expenses - 2 January 2027 (analyze only; not built, not tested, committed and pushed)
+
+- [x] Plan tab: setup (ship position from GPS or map tap, all aboard, ship time, buffer, travel mode, budget, companions), rule-based suggestions, up to 8 stops ordered by earliest safe return; unsafe plans cannot start.
+- [x] Active trip: visited, skip, add back, add stop, pause, return to ship, recalculate, change mode, end to history (last 20). Saved on the device in trip/data/trip_store.dart.
+- [x] Expenses: whole minor units, equal or custom split, balances and budget per currency. No exchange rates, so currencies are never added together.
+- Decision: leg times are estimates (straight line x 1.3, slow fixed speeds, in trip/domain/travel_estimate.dart) and labelled as such. Owner to replace when real routing exists.
+- Tests written in test/features/trip/ but NOT run (owner: no testing for now). main_shell_test not re-run.
+- [ ] Not built: trip notification (Phase 11), road routing and route line on map, several saved drafts or upcoming trips, solo/group and interest choices as separate settings (suggestions ignore interests in the UI), currency conversion.
+- [ ] Legal/translation review: new Hindi and Arabic text unchecked. Trip data and companion names are stored on the phone; privacy text not yet updated.
