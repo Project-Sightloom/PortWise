@@ -13,8 +13,26 @@ class PlaceIdPreferences implements PlaceIdStore {
   late final _preferences = SharedPreferencesAsync();
 
   @override
-  Future<Set<String>> read() async =>
-      (await _preferences.getStringList(key))?.toSet() ?? {};
+  Future<Set<String>> read() async {
+    // Ignore only old preview bookmarks. Keep all real user data intact.
+    const preview = {
+      'museum',
+      'park',
+      'cafe',
+      'market',
+      'bus',
+      'sim',
+      'atm',
+      'clinic',
+      'centre',
+      'office',
+      'cinema',
+      'post-gate',
+      'post-sim',
+    };
+    final ids = await _preferences.getStringList(key) ?? const <String>[];
+    return ids.where((id) => !preview.contains(id)).toSet();
+  }
 
   @override
   Future<void> write(Set<String> ids) =>

@@ -61,7 +61,11 @@ class RoutePlan {
   /// Stops with no position. They cannot be timed.
   final List<TripStop> unplaced;
 
-  int get spareMinutes => latestBack.difference(backAt).inMinutes;
+  int get spareMinutes {
+    final delta = latestBack.difference(backAt);
+    // A partial minute late must never appear as zero minutes spare.
+    return (delta.inMicroseconds / Duration.microsecondsPerMinute).floor();
+  }
 
   bool get feasible =>
       spareMinutes >= 0 && unplaced.isEmpty && !legs.any((leg) => leg.closed);

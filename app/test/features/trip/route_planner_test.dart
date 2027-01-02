@@ -17,6 +17,20 @@ void main() {
     stops: stops,
   );
 
+  test('even one second over the buffer is late', () {
+    RoutePlan returning(int seconds) => RoutePlan(
+      legs: const [],
+      unplaced: const [],
+      returnMinutes: 0,
+      latestBack: now,
+      backAt: now.add(Duration(seconds: seconds)),
+    );
+    expect(returning(0).feasible, isTrue);
+    expect(returning(1).spareMinutes, -1);
+    expect(returning(59).feasible, isFalse);
+    expect(returning(60).spareMinutes, -1);
+  });
+
   test('the order of picking does not change the route', () {
     final first = planRoute(trip(const [near, far]), now: now);
     final second = planRoute(trip(const [far, near]), now: now);
